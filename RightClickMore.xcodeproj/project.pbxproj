@@ -178,6 +178,12 @@
 			"path" = "App/AppModel.swift";
 			"sourceTree" = "<group>";
 		};
+		"B8C1DCEA1A0900F494656E0B" = {
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"path" = "App/MenuBarMouseImage.swift";
+			"sourceTree" = "<group>";
+		};
 		"8A2ABC077EDDB4EA4C303C07" = {
 			"isa" = "PBXFileReference";
 			"lastKnownFileType" = "sourcecode.swift";
@@ -201,6 +207,7 @@
 			"name" = "App";
 			"children" = (
 				"54628DF94BA9B9CD246EDB2A",
+				"B8C1DCEA1A0900F494656E0B",
 				"8A2ABC077EDDB4EA4C303C07",
 				"9B2BEC2C4ABA40140BE7A1A6",
 				"317E395A65430D15F358E804",
@@ -210,6 +217,10 @@
 		"DD37212BF8137C93607A7EDB" = {
 			"isa" = "PBXBuildFile";
 			"fileRef" = "54628DF94BA9B9CD246EDB2A";
+		};
+		"8DE231CE734BF22323448439" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "B8C1DCEA1A0900F494656E0B";
 		};
 		"12F58944FCE16BAB981DEEAD" = {
 			"isa" = "PBXBuildFile";
@@ -228,6 +239,7 @@
 			"buildActionMask" = 2147483647;
 			"files" = (
 				"DD37212BF8137C93607A7EDB",
+				"8DE231CE734BF22323448439",
 				"12F58944FCE16BAB981DEEAD",
 				"884F7532A71B0C0B35481342",
 				"6E7D269CF9E5EE1049ADE8C0",
