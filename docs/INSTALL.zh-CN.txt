@@ -1,0 +1,18 @@
+Right Click More 0.1.0 — 本人本地使用版
+
+环境：macOS 15.7.x，Apple Silicon；本次构建使用 Xcode 16.4 / macOS 15.5 SDK。
+
+安装或更新：
+1. 先从 Right Click More 菜单退出旧应用。
+2. 在 Finder 使用“前往文件夹”打开 ~/Applications；不存在时在自己的主目录中创建 Applications 文件夹。
+3. 将磁盘映像中的 Right Click More.app 复制到 ~/Applications，更新时替换旧版本。
+4. 弹出磁盘映像，再从 ~/Applications 打开应用。请勿直接从映像运行，也不要安装到系统 /Applications；扩展按固定的 ~/Applications 路径唤起主应用。
+5. 在主应用管理并启用 Finder 扩展。首次使用点击“授权根目录 /…”，选择启动磁盘根目录。更新会保留已保存的授权。
+6. 在普通本地目录右键选择 Right Click More，创建 Markdown、复制完整路径或打开 Terminal。
+
+DMG 只包含应用（内含 Finder 扩展）和本说明，不包含源码、测试缓存或个人授权记录。
+使用本人 Apple Development 证书签名，未公证；仅作为这台 Mac 的本地安装包，不承诺其他机器直接运行。
+
+0.1.0 是本次 S0 原型的打包版本，不表示 S1 功能或完整 S0 验收已完成。
+整机重启、Terminal 权限与特殊路径、失效书签及虚拟上下文隔离仍有待验证项。
+云盘、第三方网盘、外接盘、SMB、最近使用、搜索结果、废纸篓及系统保护目录不在支持范围内。

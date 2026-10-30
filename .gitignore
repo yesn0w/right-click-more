@@ -1,0 +1,14 @@
+.DS_Store
+.build/
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+.swiftpm/
+__pycache__/
+.env
+.env.*
+*.p12
+*.p8
+*.mobileprovision
+*.provisionprofile

@@ -1,0 +1,914 @@
+// !$*UTF8*$!
+{
+	"archiveVersion" = 1;
+	"classes" = {
+	};
+	"objectVersion" = 56;
+	"objects" = {
+		"5760951A2731AB0E85B4A398" = {
+			"isa" = "PBXFileReference";
+			"explicitFileType" = "archive.ar";
+			"path" = "libRightClickMoreCore.a";
+			"sourceTree" = "BUILT_PRODUCTS_DIR";
+		};
+		"3E6E60716B31EE236BD08B8F" = {
+			"isa" = "PBXFileReference";
+			"explicitFileType" = "wrapper.app-extension";
+			"path" = "RightClickMoreFinder.appex";
+			"sourceTree" = "BUILT_PRODUCTS_DIR";
+		};
+		"8E05484211462549CDF329F9" = {
+			"isa" = "PBXFileReference";
+			"explicitFileType" = "wrapper.application";
+			"path" = "Right Click More.app";
+			"sourceTree" = "BUILT_PRODUCTS_DIR";
+		};
+		"1A8A4C8A3ABF3E0F702B16A0" = {
+			"isa" = "PBXFileReference";
+			"explicitFileType" = "wrapper.cfbundle";
+			"path" = "RightClickMoreCoreTests.xctest";
+			"sourceTree" = "BUILT_PRODUCTS_DIR";
+		};
+		"69900A833F2EABB6ED013FA9" = {
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"path" = "Sources/RightClickMoreCore/AtomicFile.swift";
+			"sourceTree" = "<group>";
+		};
+		"00BF457AEFA433265D62568B" = {
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"path" = "Sources/RightClickMoreCore/ContextResolver.swift";
+			"sourceTree" = "<group>";
+		};
+		"D1441A4685BF7250F82C2A12" = {
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"path" = "Sources/RightClickMoreCore/Diagnostics.swift";
+			"sourceTree" = "<group>";
+		};
+		"DC86A3EC3EE21ADA1ABDAE66" = {
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"path" = "Sources/RightClickMoreCore/DirectoryMonitor.swift";
+			"sourceTree" = "<group>";
+		};
+		"52C7CF005ACC2D0A393942E1" = {
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"path" = "Sources/RightClickMoreCore/FileService.swift";
+			"sourceTree" = "<group>";
+		};
+		"6536C88CD4A5D919C759CBB1" = {
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"path" = "Sources/RightClickMoreCore/Models.swift";
+			"sourceTree" = "<group>";
+		};
+		"AA8697A18A517612AA2551F7" = {
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"path" = "Sources/RightClickMoreCore/SharedStore.swift";
+			"sourceTree" = "<group>";
+		};
+		"410188F9DC6E499FEC68BCF6" = {
+			"isa" = "PBXGroup";
+			"name" = "Core";
+			"children" = (
+				"69900A833F2EABB6ED013FA9",
+				"00BF457AEFA433265D62568B",
+				"D1441A4685BF7250F82C2A12",
+				"DC86A3EC3EE21ADA1ABDAE66",
+				"52C7CF005ACC2D0A393942E1",
+				"6536C88CD4A5D919C759CBB1",
+				"AA8697A18A517612AA2551F7",
+			);
+			"sourceTree" = "<group>";
+		};
+		"837DDA7A22A635C5D73B2824" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "69900A833F2EABB6ED013FA9";
+		};
+		"4902B098189F0EBFD4FE12E2" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "00BF457AEFA433265D62568B";
+		};
+		"55E7C06ED58C5EFF7F722082" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "D1441A4685BF7250F82C2A12";
+		};
+		"BC5A5D3203F88FFC90788ED8" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "DC86A3EC3EE21ADA1ABDAE66";
+		};
+		"C9015AEF1591D39890BECE41" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "52C7CF005ACC2D0A393942E1";
+		};
+		"7EC55BE4D6E2D9016A2E5A8B" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "6536C88CD4A5D919C759CBB1";
+		};
+		"DD9D1B2BEC427083FC47A6EA" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "AA8697A18A517612AA2551F7";
+		};
+		"AFE1ED7CEF1F549B2D39FEF3" = {
+			"isa" = "PBXSourcesBuildPhase";
+			"buildActionMask" = 2147483647;
+			"files" = (
+				"837DDA7A22A635C5D73B2824",
+				"4902B098189F0EBFD4FE12E2",
+				"55E7C06ED58C5EFF7F722082",
+				"BC5A5D3203F88FFC90788ED8",
+				"C9015AEF1591D39890BECE41",
+				"7EC55BE4D6E2D9016A2E5A8B",
+				"DD9D1B2BEC427083FC47A6EA",
+			);
+			"runOnlyForDeploymentPostprocessing" = 0;
+		};
+		"948A513B16C5AD1B2FACC24C" = {
+			"isa" = "PBXFrameworksBuildPhase";
+			"buildActionMask" = 2147483647;
+			"files" = (
+			);
+			"runOnlyForDeploymentPostprocessing" = 0;
+		};
+		"C05191787ACF34143EAD3265" = {
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"path" = "FinderExtension/FinderSync.swift";
+			"sourceTree" = "<group>";
+		};
+		"B8969340EF09459AC5857F6B" = {
+			"isa" = "PBXGroup";
+			"name" = "Finder";
+			"children" = (
+				"C05191787ACF34143EAD3265",
+			);
+			"sourceTree" = "<group>";
+		};
+		"7FE02384EEBB149BCE50B7DB" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "C05191787ACF34143EAD3265";
+		};
+		"EF444EF7476F0B97BBBD5F7B" = {
+			"isa" = "PBXSourcesBuildPhase";
+			"buildActionMask" = 2147483647;
+			"files" = (
+				"7FE02384EEBB149BCE50B7DB",
+			);
+			"runOnlyForDeploymentPostprocessing" = 0;
+		};
+		"AB3141F2E61ECC8B3D14A87A" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "5760951A2731AB0E85B4A398";
+		};
+		"2662C6B48F1305F06D58A8E6" = {
+			"isa" = "PBXFrameworksBuildPhase";
+			"buildActionMask" = 2147483647;
+			"files" = (
+				"AB3141F2E61ECC8B3D14A87A",
+			);
+			"runOnlyForDeploymentPostprocessing" = 0;
+		};
+		"54628DF94BA9B9CD246EDB2A" = {
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"path" = "App/AppModel.swift";
+			"sourceTree" = "<group>";
+		};
+		"8A2ABC077EDDB4EA4C303C07" = {
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"path" = "App/PermissionCoordinator.swift";
+			"sourceTree" = "<group>";
+		};
+		"9B2BEC2C4ABA40140BE7A1A6" = {
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"path" = "App/RightClickMoreApp.swift";
+			"sourceTree" = "<group>";
+		};
+		"317E395A65430D15F358E804" = {
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"path" = "App/TerminalAdapter.swift";
+			"sourceTree" = "<group>";
+		};
+		"1C48CE29E4E135EE62951B22" = {
+			"isa" = "PBXGroup";
+			"name" = "App";
+			"children" = (
+				"54628DF94BA9B9CD246EDB2A",
+				"8A2ABC077EDDB4EA4C303C07",
+				"9B2BEC2C4ABA40140BE7A1A6",
+				"317E395A65430D15F358E804",
+			);
+			"sourceTree" = "<group>";
+		};
+		"DD37212BF8137C93607A7EDB" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "54628DF94BA9B9CD246EDB2A";
+		};
+		"12F58944FCE16BAB981DEEAD" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "8A2ABC077EDDB4EA4C303C07";
+		};
+		"884F7532A71B0C0B35481342" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "9B2BEC2C4ABA40140BE7A1A6";
+		};
+		"6E7D269CF9E5EE1049ADE8C0" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "317E395A65430D15F358E804";
+		};
+		"8551277486DBC39B102E69A5" = {
+			"isa" = "PBXSourcesBuildPhase";
+			"buildActionMask" = 2147483647;
+			"files" = (
+				"DD37212BF8137C93607A7EDB",
+				"12F58944FCE16BAB981DEEAD",
+				"884F7532A71B0C0B35481342",
+				"6E7D269CF9E5EE1049ADE8C0",
+			);
+			"runOnlyForDeploymentPostprocessing" = 0;
+		};
+		"E58459485B1C01661A312974" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "5760951A2731AB0E85B4A398";
+		};
+		"25BC853A7E23734605D93015" = {
+			"isa" = "PBXFrameworksBuildPhase";
+			"buildActionMask" = 2147483647;
+			"files" = (
+				"E58459485B1C01661A312974",
+			);
+			"runOnlyForDeploymentPostprocessing" = 0;
+		};
+		"C37B2BBDECA019DD39AAF42A" = {
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"path" = "Tests/RightClickMoreCoreTests/CoreTests.swift";
+			"sourceTree" = "<group>";
+		};
+		"156052F04525D0F710673CF0" = {
+			"isa" = "PBXGroup";
+			"name" = "Tests";
+			"children" = (
+				"C37B2BBDECA019DD39AAF42A",
+			);
+			"sourceTree" = "<group>";
+		};
+		"39BF4D76FAA5DCD9C2F65F73" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "C37B2BBDECA019DD39AAF42A";
+		};
+		"775BFB4F72A19726C617D76B" = {
+			"isa" = "PBXSourcesBuildPhase";
+			"buildActionMask" = 2147483647;
+			"files" = (
+				"39BF4D76FAA5DCD9C2F65F73",
+			);
+			"runOnlyForDeploymentPostprocessing" = 0;
+		};
+		"DD753204CF14FA6509311C82" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "5760951A2731AB0E85B4A398";
+		};
+		"775748426BED5E8E64D96BAA" = {
+			"isa" = "PBXFrameworksBuildPhase";
+			"buildActionMask" = 2147483647;
+			"files" = (
+				"DD753204CF14FA6509311C82",
+			);
+			"runOnlyForDeploymentPostprocessing" = 0;
+		};
+		"408148750E8DEA86713EE8D7" = {
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "text";
+			"path" = "App/Resources/OpenTerminal.applescript";
+			"sourceTree" = "<group>";
+		};
+		"7A5CCB0147A1F44705D7DBD4" = {
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "folder.assetcatalog";
+			"path" = "App/Assets.xcassets";
+			"sourceTree" = "<group>";
+		};
+		"6D9A4210BA474F26643E6FFB" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "408148750E8DEA86713EE8D7";
+		};
+		"BF545394F15694036BB2561C" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "7A5CCB0147A1F44705D7DBD4";
+		};
+		"182F08680BC7337FF4B6A61E" = {
+			"isa" = "PBXResourcesBuildPhase";
+			"buildActionMask" = 2147483647;
+			"files" = (
+				"6D9A4210BA474F26643E6FFB",
+				"BF545394F15694036BB2561C",
+			);
+			"runOnlyForDeploymentPostprocessing" = 0;
+		};
+		"629CDD6E544982C575F0A376" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "3E6E60716B31EE236BD08B8F";
+			"settings" = {
+				"ATTRIBUTES" = (
+					"CodeSignOnCopy",
+					"RemoveHeadersOnCopy",
+				);
+			};
+		};
+		"BB97346289EE946A9B9B53E6" = {
+			"isa" = "PBXCopyFilesBuildPhase";
+			"buildActionMask" = 2147483647;
+			"dstPath" = "";
+			"dstSubfolderSpec" = 13;
+			"name" = "Embed Finder Extension";
+			"files" = (
+				"629CDD6E544982C575F0A376",
+			);
+			"runOnlyForDeploymentPostprocessing" = 0;
+		};
+		"F8B136C2FFBC6429D3F7E7FF" = {
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "text.plist.xml";
+			"path" = "Config/App-Info.plist";
+			"sourceTree" = "<group>";
+		};
+		"620E282A7ECA04D9EDC57BEC" = {
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "text.plist.xml";
+			"path" = "Config/Finder-Info.plist";
+			"sourceTree" = "<group>";
+		};
+		"A4E147F53C5761D1B4E6BAF6" = {
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "text.plist.entitlements";
+			"path" = "Config/App.entitlements";
+			"sourceTree" = "<group>";
+		};
+		"9A538F512925F2EFC9F878F3" = {
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "text.plist.entitlements";
+			"path" = "Config/Finder.entitlements";
+			"sourceTree" = "<group>";
+		};
+		"D35BDCF6803CCB1A9C4483A8" = {
+			"isa" = "PBXGroup";
+			"name" = "Configuration";
+			"children" = (
+				"F8B136C2FFBC6429D3F7E7FF",
+				"620E282A7ECA04D9EDC57BEC",
+				"A4E147F53C5761D1B4E6BAF6",
+				"9A538F512925F2EFC9F878F3",
+				"408148750E8DEA86713EE8D7",
+				"7A5CCB0147A1F44705D7DBD4",
+			);
+			"sourceTree" = "<group>";
+		};
+		"00C45FD35CB0F9C5F764F070" = {
+			"isa" = "PBXGroup";
+			"name" = "Products";
+			"children" = (
+				"5760951A2731AB0E85B4A398",
+				"3E6E60716B31EE236BD08B8F",
+				"8E05484211462549CDF329F9",
+				"1A8A4C8A3ABF3E0F702B16A0",
+			);
+			"sourceTree" = "<group>";
+		};
+		"ADCF10F76EBF2A74473E9DC4" = {
+			"isa" = "PBXGroup";
+			"children" = (
+				"410188F9DC6E499FEC68BCF6",
+				"B8969340EF09459AC5857F6B",
+				"1C48CE29E4E135EE62951B22",
+				"156052F04525D0F710673CF0",
+				"D35BDCF6803CCB1A9C4483A8",
+				"00C45FD35CB0F9C5F764F070",
+			);
+			"sourceTree" = "<group>";
+		};
+		"FAA357F743DDEF4810B619A7" = {
+			"isa" = "XCBuildConfiguration";
+			"name" = "Debug";
+			"buildSettings" = {
+				"SDKROOT" = "macosx";
+				"MACOSX_DEPLOYMENT_TARGET" = "15.5";
+				"SWIFT_VERSION" = "5.0";
+				"CLANG_ENABLE_MODULES" = "YES";
+				"SWIFT_INCLUDE_PATHS" = (
+					"$(inherited)",
+					"$(BUILT_PRODUCTS_DIR)",
+				);
+				"SUPPORTED_PLATFORMS" = "macosx";
+				"ONLY_ACTIVE_ARCH" = "YES";
+				"ENABLE_DEBUG_DYLIB" = "NO";
+				"ENABLE_PREVIEWS" = "NO";
+				"COPY_PHASE_STRIP" = "NO";
+				"PRODUCT_NAME" = "RightClickMoreCore";
+				"PRODUCT_MODULE_NAME" = "RightClickMoreCore";
+				"CODE_SIGNING_ALLOWED" = "NO";
+				"DEFINES_MODULE" = "YES";
+				"APPLICATION_EXTENSION_API_ONLY" = "YES";
+				"SKIP_INSTALL" = "YES";
+				"SWIFT_INSTALL_OBJC_HEADER" = "NO";
+				"SWIFT_OPTIMIZATION_LEVEL" = "-Onone";
+				"DEBUG_INFORMATION_FORMAT" = "dwarf";
+				"ENABLE_TESTABILITY" = "YES";
+				"SWIFT_ACTIVE_COMPILATION_CONDITIONS" = "DEBUG";
+			};
+		};
+		"687A4F032446AD136C5F3DA6" = {
+			"isa" = "XCBuildConfiguration";
+			"name" = "Release";
+			"buildSettings" = {
+				"SDKROOT" = "macosx";
+				"MACOSX_DEPLOYMENT_TARGET" = "15.5";
+				"SWIFT_VERSION" = "5.0";
+				"CLANG_ENABLE_MODULES" = "YES";
+				"SWIFT_INCLUDE_PATHS" = (
+					"$(inherited)",
+					"$(BUILT_PRODUCTS_DIR)",
+				);
+				"SUPPORTED_PLATFORMS" = "macosx";
+				"ONLY_ACTIVE_ARCH" = "YES";
+				"ENABLE_DEBUG_DYLIB" = "NO";
+				"ENABLE_PREVIEWS" = "NO";
+				"COPY_PHASE_STRIP" = "NO";
+				"PRODUCT_NAME" = "RightClickMoreCore";
+				"PRODUCT_MODULE_NAME" = "RightClickMoreCore";
+				"CODE_SIGNING_ALLOWED" = "NO";
+				"DEFINES_MODULE" = "YES";
+				"APPLICATION_EXTENSION_API_ONLY" = "YES";
+				"SKIP_INSTALL" = "YES";
+				"SWIFT_INSTALL_OBJC_HEADER" = "NO";
+				"SWIFT_OPTIMIZATION_LEVEL" = "-O";
+				"DEBUG_INFORMATION_FORMAT" = "dwarf-with-dsym";
+			};
+		};
+		"E9C46742A3BB4BADE63B3DF9" = {
+			"isa" = "XCConfigurationList";
+			"buildConfigurations" = (
+				"FAA357F743DDEF4810B619A7",
+				"687A4F032446AD136C5F3DA6",
+			);
+			"defaultConfigurationIsVisible" = 0;
+			"defaultConfigurationName" = "Debug";
+		};
+		"B6B2B9F75BAE04E821302A42" = {
+			"isa" = "PBXNativeTarget";
+			"buildConfigurationList" = "E9C46742A3BB4BADE63B3DF9";
+			"buildPhases" = (
+				"AFE1ED7CEF1F549B2D39FEF3",
+				"948A513B16C5AD1B2FACC24C",
+			);
+			"buildRules" = (
+			);
+			"dependencies" = (
+			);
+			"name" = "RightClickMoreCore";
+			"productName" = "RightClickMoreCore";
+			"productReference" = "5760951A2731AB0E85B4A398";
+			"productType" = "com.apple.product-type.library.static";
+		};
+		"F734EAB83A764F8B84233E7B" = {
+			"isa" = "PBXContainerItemProxy";
+			"containerPortal" = "98F54143AB4E86B28C3AFEE0";
+			"proxyType" = 1;
+			"remoteGlobalIDString" = "B6B2B9F75BAE04E821302A42";
+			"remoteInfo" = "RightClickMoreCore";
+		};
+		"62404F46C4D13630464EB1CC" = {
+			"isa" = "PBXTargetDependency";
+			"target" = "B6B2B9F75BAE04E821302A42";
+			"targetProxy" = "F734EAB83A764F8B84233E7B";
+		};
+		"375B0CB3CEA5939EAA694AF9" = {
+			"isa" = "XCBuildConfiguration";
+			"name" = "Debug";
+			"buildSettings" = {
+				"SDKROOT" = "macosx";
+				"MACOSX_DEPLOYMENT_TARGET" = "15.5";
+				"SWIFT_VERSION" = "5.0";
+				"CLANG_ENABLE_MODULES" = "YES";
+				"SWIFT_INCLUDE_PATHS" = (
+					"$(inherited)",
+					"$(BUILT_PRODUCTS_DIR)",
+				);
+				"SUPPORTED_PLATFORMS" = "macosx";
+				"ONLY_ACTIVE_ARCH" = "YES";
+				"ENABLE_DEBUG_DYLIB" = "NO";
+				"ENABLE_PREVIEWS" = "NO";
+				"COPY_PHASE_STRIP" = "NO";
+				"PRODUCT_NAME" = "RightClickMoreFinder";
+				"PRODUCT_MODULE_NAME" = "RightClickMoreFinder";
+				"CODE_SIGN_STYLE" = "Manual";
+				"CODE_SIGN_IDENTITY" = "Apple Development: 东旭 张 (XDHFKZ3NWR)";
+				"DEVELOPMENT_TEAM" = "K6927C9BS8";
+				"ENABLE_HARDENED_RUNTIME" = "YES";
+				"PROVISIONING_PROFILE_SPECIFIER" = "";
+				"PRODUCT_BUNDLE_IDENTIFIER" = "com.yesn0w.rightclickmore.finder";
+				"LD_RUNPATH_SEARCH_PATHS" = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				"INFOPLIST_FILE" = "Config/Finder-Info.plist";
+				"CODE_SIGN_ENTITLEMENTS" = "Config/Finder.entitlements";
+				"APPLICATION_EXTENSION_API_ONLY" = "YES";
+				"SKIP_INSTALL" = "YES";
+				"SWIFT_OPTIMIZATION_LEVEL" = "-Onone";
+				"DEBUG_INFORMATION_FORMAT" = "dwarf";
+				"ENABLE_TESTABILITY" = "YES";
+				"SWIFT_ACTIVE_COMPILATION_CONDITIONS" = "DEBUG";
+			};
+		};
+		"2D13C1095E92A8324C3EFE79" = {
+			"isa" = "XCBuildConfiguration";
+			"name" = "Release";
+			"buildSettings" = {
+				"SDKROOT" = "macosx";
+				"MACOSX_DEPLOYMENT_TARGET" = "15.5";
+				"SWIFT_VERSION" = "5.0";
+				"CLANG_ENABLE_MODULES" = "YES";
+				"SWIFT_INCLUDE_PATHS" = (
+					"$(inherited)",
+					"$(BUILT_PRODUCTS_DIR)",
+				);
+				"SUPPORTED_PLATFORMS" = "macosx";
+				"ONLY_ACTIVE_ARCH" = "YES";
+				"ENABLE_DEBUG_DYLIB" = "NO";
+				"ENABLE_PREVIEWS" = "NO";
+				"COPY_PHASE_STRIP" = "NO";
+				"PRODUCT_NAME" = "RightClickMoreFinder";
+				"PRODUCT_MODULE_NAME" = "RightClickMoreFinder";
+				"CODE_SIGN_STYLE" = "Manual";
+				"CODE_SIGN_IDENTITY" = "Apple Development: 东旭 张 (XDHFKZ3NWR)";
+				"DEVELOPMENT_TEAM" = "K6927C9BS8";
+				"ENABLE_HARDENED_RUNTIME" = "YES";
+				"PROVISIONING_PROFILE_SPECIFIER" = "";
+				"PRODUCT_BUNDLE_IDENTIFIER" = "com.yesn0w.rightclickmore.finder";
+				"LD_RUNPATH_SEARCH_PATHS" = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				"INFOPLIST_FILE" = "Config/Finder-Info.plist";
+				"CODE_SIGN_ENTITLEMENTS" = "Config/Finder.entitlements";
+				"APPLICATION_EXTENSION_API_ONLY" = "YES";
+				"SKIP_INSTALL" = "YES";
+				"SWIFT_OPTIMIZATION_LEVEL" = "-O";
+				"DEBUG_INFORMATION_FORMAT" = "dwarf-with-dsym";
+			};
+		};
+		"199FF3A52FA7A99ADD6F6E04" = {
+			"isa" = "XCConfigurationList";
+			"buildConfigurations" = (
+				"375B0CB3CEA5939EAA694AF9",
+				"2D13C1095E92A8324C3EFE79",
+			);
+			"defaultConfigurationIsVisible" = 0;
+			"defaultConfigurationName" = "Debug";
+		};
+		"FA64465A977B5D0104E470F1" = {
+			"isa" = "PBXNativeTarget";
+			"buildConfigurationList" = "199FF3A52FA7A99ADD6F6E04";
+			"buildPhases" = (
+				"EF444EF7476F0B97BBBD5F7B",
+				"2662C6B48F1305F06D58A8E6",
+			);
+			"buildRules" = (
+			);
+			"dependencies" = (
+				"62404F46C4D13630464EB1CC",
+			);
+			"name" = "RightClickMoreFinder";
+			"productName" = "RightClickMoreFinder";
+			"productReference" = "3E6E60716B31EE236BD08B8F";
+			"productType" = "com.apple.product-type.app-extension";
+		};
+		"38D90189C1C50E2F4B95409D" = {
+			"isa" = "PBXContainerItemProxy";
+			"containerPortal" = "98F54143AB4E86B28C3AFEE0";
+			"proxyType" = 1;
+			"remoteGlobalIDString" = "B6B2B9F75BAE04E821302A42";
+			"remoteInfo" = "RightClickMoreCore";
+		};
+		"2F85BE79E10B8D3BCB36C618" = {
+			"isa" = "PBXTargetDependency";
+			"target" = "B6B2B9F75BAE04E821302A42";
+			"targetProxy" = "38D90189C1C50E2F4B95409D";
+		};
+		"62AD53789F98B752B5DD1766" = {
+			"isa" = "PBXContainerItemProxy";
+			"containerPortal" = "98F54143AB4E86B28C3AFEE0";
+			"proxyType" = 1;
+			"remoteGlobalIDString" = "FA64465A977B5D0104E470F1";
+			"remoteInfo" = "RightClickMoreFinder";
+		};
+		"FBD83843F1FE4337DBB383CB" = {
+			"isa" = "PBXTargetDependency";
+			"target" = "FA64465A977B5D0104E470F1";
+			"targetProxy" = "62AD53789F98B752B5DD1766";
+		};
+		"3A77CD648711364E9A877D62" = {
+			"isa" = "XCBuildConfiguration";
+			"name" = "Debug";
+			"buildSettings" = {
+				"SDKROOT" = "macosx";
+				"MACOSX_DEPLOYMENT_TARGET" = "15.5";
+				"SWIFT_VERSION" = "5.0";
+				"CLANG_ENABLE_MODULES" = "YES";
+				"SWIFT_INCLUDE_PATHS" = (
+					"$(inherited)",
+					"$(BUILT_PRODUCTS_DIR)",
+				);
+				"SUPPORTED_PLATFORMS" = "macosx";
+				"ONLY_ACTIVE_ARCH" = "YES";
+				"ENABLE_DEBUG_DYLIB" = "NO";
+				"ENABLE_PREVIEWS" = "NO";
+				"COPY_PHASE_STRIP" = "NO";
+				"PRODUCT_NAME" = "Right Click More";
+				"PRODUCT_MODULE_NAME" = "RightClickMoreApp";
+				"CODE_SIGN_STYLE" = "Manual";
+				"CODE_SIGN_IDENTITY" = "Apple Development: 东旭 张 (XDHFKZ3NWR)";
+				"DEVELOPMENT_TEAM" = "K6927C9BS8";
+				"ENABLE_HARDENED_RUNTIME" = "YES";
+				"PROVISIONING_PROFILE_SPECIFIER" = "";
+				"PRODUCT_BUNDLE_IDENTIFIER" = "com.yesn0w.rightclickmore";
+				"LD_RUNPATH_SEARCH_PATHS" = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				"INFOPLIST_FILE" = "Config/App-Info.plist";
+				"CODE_SIGN_ENTITLEMENTS" = "Config/App.entitlements";
+				"ASSETCATALOG_COMPILER_APPICON_NAME" = "AppIcon";
+				"COMBINE_HIDPI_IMAGES" = "YES";
+				"SWIFT_OPTIMIZATION_LEVEL" = "-Onone";
+				"DEBUG_INFORMATION_FORMAT" = "dwarf";
+				"ENABLE_TESTABILITY" = "YES";
+				"SWIFT_ACTIVE_COMPILATION_CONDITIONS" = "DEBUG";
+			};
+		};
+		"066776A1C212750E8BE506A2" = {
+			"isa" = "XCBuildConfiguration";
+			"name" = "Release";
+			"buildSettings" = {
+				"SDKROOT" = "macosx";
+				"MACOSX_DEPLOYMENT_TARGET" = "15.5";
+				"SWIFT_VERSION" = "5.0";
+				"CLANG_ENABLE_MODULES" = "YES";
+				"SWIFT_INCLUDE_PATHS" = (
+					"$(inherited)",
+					"$(BUILT_PRODUCTS_DIR)",
+				);
+				"SUPPORTED_PLATFORMS" = "macosx";
+				"ONLY_ACTIVE_ARCH" = "YES";
+				"ENABLE_DEBUG_DYLIB" = "NO";
+				"ENABLE_PREVIEWS" = "NO";
+				"COPY_PHASE_STRIP" = "NO";
+				"PRODUCT_NAME" = "Right Click More";
+				"PRODUCT_MODULE_NAME" = "RightClickMoreApp";
+				"CODE_SIGN_STYLE" = "Manual";
+				"CODE_SIGN_IDENTITY" = "Apple Development: 东旭 张 (XDHFKZ3NWR)";
+				"DEVELOPMENT_TEAM" = "K6927C9BS8";
+				"ENABLE_HARDENED_RUNTIME" = "YES";
+				"PROVISIONING_PROFILE_SPECIFIER" = "";
+				"PRODUCT_BUNDLE_IDENTIFIER" = "com.yesn0w.rightclickmore";
+				"LD_RUNPATH_SEARCH_PATHS" = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				"INFOPLIST_FILE" = "Config/App-Info.plist";
+				"CODE_SIGN_ENTITLEMENTS" = "Config/App.entitlements";
+				"ASSETCATALOG_COMPILER_APPICON_NAME" = "AppIcon";
+				"COMBINE_HIDPI_IMAGES" = "YES";
+				"SWIFT_OPTIMIZATION_LEVEL" = "-O";
+				"DEBUG_INFORMATION_FORMAT" = "dwarf-with-dsym";
+			};
+		};
+		"1C418C2ED0D2D1801D5DF478" = {
+			"isa" = "XCConfigurationList";
+			"buildConfigurations" = (
+				"3A77CD648711364E9A877D62",
+				"066776A1C212750E8BE506A2",
+			);
+			"defaultConfigurationIsVisible" = 0;
+			"defaultConfigurationName" = "Debug";
+		};
+		"E9E8A73EBE63C40DC581C620" = {
+			"isa" = "PBXNativeTarget";
+			"buildConfigurationList" = "1C418C2ED0D2D1801D5DF478";
+			"buildPhases" = (
+				"8551277486DBC39B102E69A5",
+				"25BC853A7E23734605D93015",
+				"182F08680BC7337FF4B6A61E",
+				"BB97346289EE946A9B9B53E6",
+			);
+			"buildRules" = (
+			);
+			"dependencies" = (
+				"2F85BE79E10B8D3BCB36C618",
+				"FBD83843F1FE4337DBB383CB",
+			);
+			"name" = "RightClickMoreApp";
+			"productName" = "Right Click More";
+			"productReference" = "8E05484211462549CDF329F9";
+			"productType" = "com.apple.product-type.application";
+		};
+		"810D3276FD0C2F8F5F9BF67E" = {
+			"isa" = "PBXContainerItemProxy";
+			"containerPortal" = "98F54143AB4E86B28C3AFEE0";
+			"proxyType" = 1;
+			"remoteGlobalIDString" = "B6B2B9F75BAE04E821302A42";
+			"remoteInfo" = "RightClickMoreCore";
+		};
+		"115F5B25D639D3CE9E46813A" = {
+			"isa" = "PBXTargetDependency";
+			"target" = "B6B2B9F75BAE04E821302A42";
+			"targetProxy" = "810D3276FD0C2F8F5F9BF67E";
+		};
+		"34BE6D4215B8B1C254345416" = {
+			"isa" = "XCBuildConfiguration";
+			"name" = "Debug";
+			"buildSettings" = {
+				"SDKROOT" = "macosx";
+				"MACOSX_DEPLOYMENT_TARGET" = "15.5";
+				"SWIFT_VERSION" = "5.0";
+				"CLANG_ENABLE_MODULES" = "YES";
+				"SWIFT_INCLUDE_PATHS" = (
+					"$(inherited)",
+					"$(BUILT_PRODUCTS_DIR)",
+				);
+				"SUPPORTED_PLATFORMS" = "macosx";
+				"ONLY_ACTIVE_ARCH" = "YES";
+				"ENABLE_DEBUG_DYLIB" = "NO";
+				"ENABLE_PREVIEWS" = "NO";
+				"COPY_PHASE_STRIP" = "NO";
+				"PRODUCT_NAME" = "RightClickMoreCoreTests";
+				"PRODUCT_MODULE_NAME" = "RightClickMoreCoreTests";
+				"CODE_SIGN_STYLE" = "Manual";
+				"CODE_SIGN_IDENTITY" = "Apple Development: 东旭 张 (XDHFKZ3NWR)";
+				"DEVELOPMENT_TEAM" = "K6927C9BS8";
+				"ENABLE_HARDENED_RUNTIME" = "NO";
+				"PROVISIONING_PROFILE_SPECIFIER" = "";
+				"PRODUCT_BUNDLE_IDENTIFIER" = "com.yesn0w.rightclickmore.tests";
+				"LD_RUNPATH_SEARCH_PATHS" = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				"GENERATE_INFOPLIST_FILE" = "YES";
+				"SKIP_INSTALL" = "YES";
+				"SWIFT_OPTIMIZATION_LEVEL" = "-Onone";
+				"DEBUG_INFORMATION_FORMAT" = "dwarf";
+				"ENABLE_TESTABILITY" = "YES";
+				"SWIFT_ACTIVE_COMPILATION_CONDITIONS" = "DEBUG";
+			};
+		};
+		"FADCA9E4220DCCB4910052B3" = {
+			"isa" = "XCBuildConfiguration";
+			"name" = "Release";
+			"buildSettings" = {
+				"SDKROOT" = "macosx";
+				"MACOSX_DEPLOYMENT_TARGET" = "15.5";
+				"SWIFT_VERSION" = "5.0";
+				"CLANG_ENABLE_MODULES" = "YES";
+				"SWIFT_INCLUDE_PATHS" = (
+					"$(inherited)",
+					"$(BUILT_PRODUCTS_DIR)",
+				);
+				"SUPPORTED_PLATFORMS" = "macosx";
+				"ONLY_ACTIVE_ARCH" = "YES";
+				"ENABLE_DEBUG_DYLIB" = "NO";
+				"ENABLE_PREVIEWS" = "NO";
+				"COPY_PHASE_STRIP" = "NO";
+				"PRODUCT_NAME" = "RightClickMoreCoreTests";
+				"PRODUCT_MODULE_NAME" = "RightClickMoreCoreTests";
+				"CODE_SIGN_STYLE" = "Manual";
+				"CODE_SIGN_IDENTITY" = "Apple Development: 东旭 张 (XDHFKZ3NWR)";
+				"DEVELOPMENT_TEAM" = "K6927C9BS8";
+				"ENABLE_HARDENED_RUNTIME" = "NO";
+				"PROVISIONING_PROFILE_SPECIFIER" = "";
+				"PRODUCT_BUNDLE_IDENTIFIER" = "com.yesn0w.rightclickmore.tests";
+				"LD_RUNPATH_SEARCH_PATHS" = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				"GENERATE_INFOPLIST_FILE" = "YES";
+				"SKIP_INSTALL" = "YES";
+				"SWIFT_OPTIMIZATION_LEVEL" = "-O";
+				"DEBUG_INFORMATION_FORMAT" = "dwarf-with-dsym";
+			};
+		};
+		"0EEDD6EE8A0BFA7B472C00F2" = {
+			"isa" = "XCConfigurationList";
+			"buildConfigurations" = (
+				"34BE6D4215B8B1C254345416",
+				"FADCA9E4220DCCB4910052B3",
+			);
+			"defaultConfigurationIsVisible" = 0;
+			"defaultConfigurationName" = "Debug";
+		};
+		"D36B0321388355F31175A5A1" = {
+			"isa" = "PBXNativeTarget";
+			"buildConfigurationList" = "0EEDD6EE8A0BFA7B472C00F2";
+			"buildPhases" = (
+				"775BFB4F72A19726C617D76B",
+				"775748426BED5E8E64D96BAA",
+			);
+			"buildRules" = (
+			);
+			"dependencies" = (
+				"115F5B25D639D3CE9E46813A",
+			);
+			"name" = "RightClickMoreCoreTests";
+			"productName" = "RightClickMoreCoreTests";
+			"productReference" = "1A8A4C8A3ABF3E0F702B16A0";
+			"productType" = "com.apple.product-type.bundle.unit-test";
+		};
+		"BFD315016DE16320F7E2120C" = {
+			"isa" = "XCBuildConfiguration";
+			"name" = "Debug";
+			"buildSettings" = {
+				"SDKROOT" = "macosx";
+				"MACOSX_DEPLOYMENT_TARGET" = "15.5";
+				"SWIFT_VERSION" = "5.0";
+				"CLANG_ENABLE_MODULES" = "YES";
+				"SWIFT_INCLUDE_PATHS" = (
+					"$(inherited)",
+					"$(BUILT_PRODUCTS_DIR)",
+				);
+				"SUPPORTED_PLATFORMS" = "macosx";
+				"ONLY_ACTIVE_ARCH" = "YES";
+				"ENABLE_DEBUG_DYLIB" = "NO";
+				"ENABLE_PREVIEWS" = "NO";
+				"COPY_PHASE_STRIP" = "NO";
+				"SWIFT_OPTIMIZATION_LEVEL" = "-Onone";
+				"DEBUG_INFORMATION_FORMAT" = "dwarf";
+				"ENABLE_TESTABILITY" = "YES";
+				"SWIFT_ACTIVE_COMPILATION_CONDITIONS" = "DEBUG";
+			};
+		};
+		"1D8C0C6B1D22EA8C7669B263" = {
+			"isa" = "XCBuildConfiguration";
+			"name" = "Release";
+			"buildSettings" = {
+				"SDKROOT" = "macosx";
+				"MACOSX_DEPLOYMENT_TARGET" = "15.5";
+				"SWIFT_VERSION" = "5.0";
+				"CLANG_ENABLE_MODULES" = "YES";
+				"SWIFT_INCLUDE_PATHS" = (
+					"$(inherited)",
+					"$(BUILT_PRODUCTS_DIR)",
+				);
+				"SUPPORTED_PLATFORMS" = "macosx";
+				"ONLY_ACTIVE_ARCH" = "YES";
+				"ENABLE_DEBUG_DYLIB" = "NO";
+				"ENABLE_PREVIEWS" = "NO";
+				"COPY_PHASE_STRIP" = "NO";
+				"SWIFT_OPTIMIZATION_LEVEL" = "-O";
+				"DEBUG_INFORMATION_FORMAT" = "dwarf-with-dsym";
+			};
+		};
+		"9A306D578D83D1E0821F2E35" = {
+			"isa" = "XCConfigurationList";
+			"buildConfigurations" = (
+				"BFD315016DE16320F7E2120C",
+				"1D8C0C6B1D22EA8C7669B263",
+			);
+			"defaultConfigurationIsVisible" = 0;
+			"defaultConfigurationName" = "Debug";
+		};
+		"98F54143AB4E86B28C3AFEE0" = {
+			"isa" = "PBXProject";
+			"attributes" = {
+				"BuildIndependentTargetsInParallel" = "YES";
+				"LastUpgradeCheck" = "1640";
+			};
+			"buildConfigurationList" = "9A306D578D83D1E0821F2E35";
+			"compatibilityVersion" = "Xcode 14.0";
+			"developmentRegion" = "zh_CN";
+			"hasScannedForEncodings" = 0;
+			"knownRegions" = (
+				"zh_CN",
+				"en",
+				"Base",
+			);
+			"mainGroup" = "ADCF10F76EBF2A74473E9DC4";
+			"productRefGroup" = "00C45FD35CB0F9C5F764F070";
+			"projectDirPath" = "";
+			"projectRoot" = "";
+			"targets" = (
+				"E9E8A73EBE63C40DC581C620",
+				"FA64465A977B5D0104E470F1",
+				"B6B2B9F75BAE04E821302A42",
+				"D36B0321388355F31175A5A1",
+			);
+		};
+	};
+	"rootObject" = "98F54143AB4E86B28C3AFEE0";
+}
