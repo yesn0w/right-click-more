@@ -11,7 +11,8 @@ import RightClickMoreCore
 }
 
 @MainActor final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
-    private let model = AppModel()
+    private let model: AppModel
+    private let showsInDock: Bool
     private let logger = Logger(subsystem: Product.bundleID, category: "Lifecycle")
     private var statusItem: NSStatusItem?
     private var window: NSWindow?
@@ -19,8 +20,20 @@ import RightClickMoreCore
     private var hasPresentedWindow = false
     private var isTerminating = false
 
+    override init() {
+        model = AppModel()
+        showsInDock = true
+        super.init()
+    }
+
+    init(model: AppModel, showsInDock: Bool) {
+        self.model = model
+        self.showsInDock = showsInDock
+        super.init()
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
-        model.showWindow = { [weak self] in self?.showStatus() }
+        model.showWindow = { [weak self] in self?.showRecoveryStatus() }
         createStatusItem()
         // LSUIElement keeps non-default launches in the background from the start.
         guard (notification.userInfo?[NSApplication.launchIsDefaultUserInfoKey] as? NSNumber)?.boolValue == true else { return }
@@ -33,7 +46,7 @@ import RightClickMoreCore
     func application(_ application: NSApplication, open urls: [URL]) {
         guard !isTerminating else { return }
         receivedAction = true
-        model.showWindow = { [weak self] in self?.showStatus() }
+        model.showWindow = { [weak self] in self?.showRecoveryStatus() }
         for url in urls { model.handle(url) }
     }
 
@@ -91,9 +104,12 @@ import RightClickMoreCore
     @objc private func quitApplication(_ sender: Any?) { NSApp.terminate(sender) }
 
     private func setActivationPolicy(_ policy: NSApplication.ActivationPolicy) {
-        guard NSApp.activationPolicy() != policy else { return }
-        if !NSApp.setActivationPolicy(policy) {
-            logger.error("Failed to set activation policy to \(policy.rawValue)")
+        // Isolated verification windows must not register Dock tiles. Rapid policy
+        // cycling can leave tiles behind on macOS even after the verifier exits.
+        let targetPolicy: NSApplication.ActivationPolicy = showsInDock ? policy : .accessory
+        guard NSApp.activationPolicy() != targetPolicy else { return }
+        if !NSApp.setActivationPolicy(targetPolicy) {
+            logger.error("Failed to set activation policy to \(targetPolicy.rawValue)")
         }
     }
 
@@ -102,11 +118,12 @@ import RightClickMoreCore
         hasPresentedWindow = true
         setActivationPolicy(.regular)
         if window == nil {
-            let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 700, height: 610),
+            let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 820, height: 600),
                                   styleMask: [.titled, .closable, .miniaturizable, .resizable],
                                   backing: .buffered, defer: false)
             window.title = Product.name
-            window.contentView = NSHostingView(rootView: StatusView(model: model))
+            window.contentView = NSHostingView(rootView: SettingsView(model: model))
+            window.contentMinSize = NSSize(width: 760, height: 520)
             window.isReleasedWhenClosed = false
             window.delegate = self
             window.center()
@@ -117,64 +134,9 @@ import RightClickMoreCore
         window?.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
     }
-}
 
-struct StatusView: View {
-    @ObservedObject var model: AppModel
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                Text("Right Click More").font(.largeTitle.bold())
-                Text("S0 本地技术原型 · macOS 15.7.x").foregroundStyle(.secondary)
-                GroupBox("1 · 启用 Finder 扩展") {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Label(model.extensionEnabled ? "扩展已启用" : "扩展尚未启用",
-                              systemImage: model.extensionEnabled ? "checkmark.circle" : "circle")
-                        Text(model.connectionMessage).font(.caption).foregroundStyle(.secondary)
-                        Button("管理 Finder 扩展…", action: model.showExtensionSettings)
-                    }.frame(maxWidth: .infinity, alignment: .leading).padding(6)
-                }
-                GroupBox("2 · 授权内置磁盘") {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text(model.directory.map { "当前授权：\($0.path)" } ?? "尚未授权。默认授权范围为根目录 /。").textSelection(.enabled)
-                        HStack {
-                            Button("授权根目录 /…", action: model.authorizeRootDirectory)
-                                .disabled(!model.sharedReady)
-                            Button("移除授权", action: model.revokeDirectory).disabled(model.directory == nil)
-                            if let directory = model.directory {
-                                Button("在 Finder 中查看") { model.reveal(directory) }
-                            }
-                        }
-                        Text("授权一次后，默认覆盖内置磁盘中的普通本地目录及子目录。macOS 的文件权限和隐私限制仍然有效。")
-                            .font(.caption).foregroundStyle(.secondary)
-                        Text("仅支持内置本地普通目录。云盘、外接盘、SMB、最近使用、搜索结果、废纸篓及系统保护目录不在范围内。")
-                            .font(.caption).foregroundStyle(.secondary)
-                    }.frame(maxWidth: .infinity, alignment: .leading).padding(6)
-                }
-                GroupBox("3 · 操作结果") {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text(model.message).textSelection(.enabled)
-                        if model.recoveryDirectory != nil {
-                            Button("复制终端目录路径", action: model.copyRecoveryDirectory)
-                        }
-                        ForEach(model.recent.prefix(5)) { result in
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(result.message).font(.callout)
-                                if let url = result.outputURL {
-                                    Text(url.path).font(.caption).textSelection(.enabled)
-                                    Button("在 Finder 中查看") { model.reveal(url) }.controlSize(.small)
-                                }
-                            }
-                        }
-                        HStack {
-                            Button("刷新状态", action: model.refresh)
-                            Button("清理已确认记录", action: model.clearConfirmedRecords)
-                        }
-                    }.frame(maxWidth: .infinity, alignment: .leading).padding(6)
-                }
-                Text("关闭窗口后 Dock 图标隐藏，应用继续运行。可从菜单栏鼠标图标打开主窗口或退出；退出后，下次 Finder 动作会尝试重新唤起。")
-                    .font(.caption).foregroundStyle(.secondary)
-            }.padding(24)
-        }.frame(minWidth: 640, minHeight: 530)
+    private func showRecoveryStatus() {
+        model.selectedSection = .statusAndPermissions
+        showStatus()
     }
 }

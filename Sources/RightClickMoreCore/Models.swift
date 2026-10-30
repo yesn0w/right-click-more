@@ -2,7 +2,7 @@ import Foundation
 
 public enum Product {
     public static let name = "Right Click More"
-    public static let version = "0.1.1"
+    public static let version = "0.1.2"
     public static let bundleID = "com.yesn0w.rightclickmore"
     public static let extensionID = "com.yesn0w.rightclickmore.finder"
     public static let groupID = "K6927C9BS8.com.yesn0w.rightclickmore"
@@ -12,6 +12,53 @@ public enum Product {
 
 public enum ActionKind: String, Codable, CaseIterable {
     case createMarkdown, copyFullPath, openTerminal
+    case createTXT, createJSON
+
+    public var fileType: BuiltinFileType? {
+        switch self {
+        case .createTXT: return .txt
+        case .createMarkdown: return .markdown
+        case .createJSON: return .json
+        case .copyFullPath, .openTerminal: return nil
+        }
+    }
+}
+
+public enum BuiltinFileType: String, Codable, CaseIterable {
+    case txt, markdown, json
+
+    public var displayName: String {
+        switch self {
+        case .txt: return "文本文档"
+        case .markdown: return "Markdown"
+        case .json: return "JSON"
+        }
+    }
+
+    public var fileExtension: String { self == .markdown ? "md" : rawValue }
+    public var menuTitle: String { "\(displayName) .\(fileExtension)" }
+    public var defaultFileName: String { "未命名.\(fileExtension)" }
+    public var content: Data {
+        switch self {
+        case .txt: return Data()
+        case .markdown: return Data("# 标题\n".utf8)
+        case .json: return Data("{}\n".utf8)
+        }
+    }
+    public var contentDescription: String {
+        switch self {
+        case .txt: return "空白文件"
+        case .markdown: return "初始内容：# 标题"
+        case .json: return "初始内容：{}"
+        }
+    }
+    public var action: ActionKind {
+        switch self {
+        case .txt: return .createTXT
+        case .markdown: return .createMarkdown
+        case .json: return .createJSON
+        }
+    }
 }
 
 public enum MenuKind: String, Codable {
@@ -97,6 +144,7 @@ public enum OperationStatus: String, Codable {
 public enum FailureCode: String, Codable {
     case invalidRequest, expiredRequest, permission, outsideScope, unsupportedContext
     case missingTarget, io, interrupted, launchFailed, automationDenied, terminalFailed
+    case featureDisabled, menuConfiguration
 }
 
 public struct AppFailure: Error, LocalizedError, Codable {
@@ -106,6 +154,8 @@ public struct AppFailure: Error, LocalizedError, Codable {
     public var errorDescription: String? { message }
 }
 
+public enum RevealStatus: String, Codable { case pending, selected, failed }
+
 public struct ActionResult: Codable, Identifiable {
     public let id: UUID
     public let action: ActionKind
@@ -114,11 +164,14 @@ public struct ActionResult: Codable, Identifiable {
     public let failure: AppFailure?
     public let message: String
     public let completedAt: Date
+    public let revealStatus: RevealStatus?
 
     public init(id: UUID, action: ActionKind, status: OperationStatus, outputURL: URL? = nil,
-                failure: AppFailure? = nil, message: String, completedAt: Date = Date()) {
+                failure: AppFailure? = nil, message: String, completedAt: Date = Date(),
+                revealStatus: RevealStatus? = nil) {
         self.id = id; self.action = action; self.status = status; self.outputURL = outputURL
         self.failure = failure; self.message = message; self.completedAt = completedAt
+        self.revealStatus = revealStatus
     }
 }
 
@@ -133,8 +186,10 @@ public struct ExtensionConnection: Codable {
     public let instanceID: UUID
     public let checkedAt: Date
     public let configurationRevision: Int
-    public init(instanceID: UUID, configurationRevision: Int) {
+    public let menuRevision: Int?
+    public init(instanceID: UUID, configurationRevision: Int, menuRevision: Int? = nil) {
         self.instanceID = instanceID; self.configurationRevision = configurationRevision
+        self.menuRevision = menuRevision
         checkedAt = Date()
     }
 }
@@ -168,4 +223,15 @@ public struct MenuEntry: Equatable {
         MenuEntry("在此打开终端", action: .openTerminal),
         MenuEntry("复制完整路径", action: .copyFullPath)
     ])
+
+    public static func makeS1(preferences: MenuPreferences) -> MenuEntry? {
+        var children: [MenuEntry] = []
+        let types = BuiltinFileType.allCases.filter { preferences.isEnabled($0.action) }
+        if !types.isEmpty {
+            children.append(MenuEntry("新建文件", children: types.map { MenuEntry($0.menuTitle, action: $0.action) }))
+        }
+        if preferences.terminalEnabled { children.append(MenuEntry("在此打开终端", action: .openTerminal)) }
+        if preferences.copyFullPathEnabled { children.append(MenuEntry("复制完整路径", action: .copyFullPath)) }
+        return children.isEmpty ? nil : MenuEntry(Product.name, children: children)
+    }
 }

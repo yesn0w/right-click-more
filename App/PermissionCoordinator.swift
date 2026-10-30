@@ -12,11 +12,15 @@ final class PermissionCoordinator {
     private let file: URL
     private let shared: SharedStore
 
-    init(shared: SharedStore) throws {
+    init(shared: SharedStore, bookmarkFile: URL? = nil) throws {
         self.shared = shared
-        let support = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
-                                                  appropriateFor: nil, create: true)
-        file = support.appendingPathComponent("RightClickMore/grant.json")
+        if let bookmarkFile {
+            file = bookmarkFile
+        } else {
+            let support = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
+                                                      appropriateFor: nil, create: true)
+            file = support.appendingPathComponent("RightClickMore/grant.json")
+        }
     }
 
     func authorize(_ selectedURL: URL) throws {

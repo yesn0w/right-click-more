@@ -6,6 +6,11 @@ public enum FileService {
 
     public static func createMarkdown(in directory: URL, root: URL, requestID: UUID,
                                       beforeCommit: (URL) throws -> Void = { _ in }) throws -> URL {
+        try create(.markdown, in: directory, root: root, requestID: requestID, beforeCommit: beforeCommit)
+    }
+
+    public static func create(_ type: BuiltinFileType, in directory: URL, root: URL, requestID: UUID,
+                              beforeCommit: (URL) throws -> Void = { _ in }) throws -> URL {
         guard ContextResolver.contains(directory, in: root) else {
             throw AppFailure(.outsideScope, "创建目录超出当前授权范围。")
         }
@@ -32,13 +37,13 @@ public enum FileService {
             if stagingOpen { close(stagingFD) }
             unlinkat(directoryFD, stagingName, 0)
         }
-        try AtomicFile.writeAll(markdown, to: stagingFD)
+        try AtomicFile.writeAll(type.content, to: stagingFD)
         guard fsync(stagingFD) == 0 else { throw AtomicFile.posixFailure() }
         guard close(stagingFD) == 0 else { stagingOpen = false; throw AtomicFile.posixFailure() }
         stagingOpen = false
 
         for number in 1...100_000 {
-            let name = number == 1 ? "未命名.md" : "未命名 \(number).md"
+            let name = number == 1 ? type.defaultFileName : "未命名 \(number).\(type.fileExtension)"
             let destination = directory.appendingPathComponent(name)
             try beforeCommit(destination)
             // Commit the complete file without replacing any existing destination, including symlinks.
