@@ -2,7 +2,7 @@ import Foundation
 
 public enum Product {
     public static let name = "Right Click More"
-    public static let version = "0.1.0"
+    public static let version = "0.1.1"
     public static let bundleID = "com.yesn0w.rightclickmore"
     public static let extensionID = "com.yesn0w.rightclickmore.finder"
     public static let groupID = "K6927C9BS8.com.yesn0w.rightclickmore"

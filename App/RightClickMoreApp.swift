@@ -1,5 +1,6 @@
 import SwiftUI
 import AppKit
+import os
 import RightClickMoreCore
 
 @main struct RightClickMoreApp: App {
@@ -9,21 +10,28 @@ import RightClickMoreCore
     }
 }
 
-@MainActor final class AppDelegate: NSObject, NSApplicationDelegate {
+@MainActor final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private let model = AppModel()
+    private let logger = Logger(subsystem: Product.bundleID, category: "Lifecycle")
+    private var statusItem: NSStatusItem?
     private var window: NSWindow?
     private var receivedAction = false
+    private var hasPresentedWindow = false
+    private var isTerminating = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         model.showWindow = { [weak self] in self?.showStatus() }
-        // URL launches can arrive around didFinishLaunching. Avoid opening settings for normal actions.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in
-            guard let self, !self.receivedAction else { return }
+        createStatusItem()
+        // LSUIElement keeps non-default launches in the background from the start.
+        guard (notification.userInfo?[NSApplication.launchIsDefaultUserInfoKey] as? NSNumber)?.boolValue == true else { return }
+        DispatchQueue.main.async { [weak self] in
+            guard let self, !self.receivedAction, !self.hasPresentedWindow, !self.isTerminating else { return }
             self.showStatus()
         }
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {
+        guard !isTerminating else { return }
         receivedAction = true
         model.showWindow = { [weak self] in self?.showStatus() }
         for url in urls { model.handle(url) }
@@ -31,13 +39,68 @@ import RightClickMoreCore
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         showStatus()
-        return true
+        return false
     }
 
-    func applicationDidBecomeActive(_ notification: Notification) { model.refresh() }
+    func applicationDidBecomeActive(_ notification: Notification) {
+        guard !isTerminating else { return }
+        model.refresh()
+    }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        isTerminating = true
+        return .terminateNow
+    }
+
+    func windowWillClose(_ notification: Notification) {
+        guard let closingWindow = notification.object as? NSWindow,
+              closingWindow === window, !isTerminating else { return }
+        // willClose arrives before the window is ordered out. Re-check after that
+        // completes so a newer open request cannot accidentally lose its Dock icon.
+        DispatchQueue.main.async { [weak self, weak closingWindow] in
+            guard let self, let closingWindow, !self.isTerminating,
+                  closingWindow === self.window,
+                  !closingWindow.isVisible, !closingWindow.isMiniaturized else { return }
+            self.setActivationPolicy(.accessory)
+        }
+    }
+
+    private func createStatusItem() {
+        guard statusItem == nil else { return }
+        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        item.behavior = []
+        item.button?.image = makeMenuBarMouseImage()
+        item.button?.toolTip = Product.name
+        item.button?.setAccessibilityLabel(Product.name)
+
+        let menu = NSMenu()
+        let open = NSMenuItem(title: "打开主窗口", action: #selector(openMainWindow(_:)), keyEquivalent: "")
+        open.target = self
+        menu.addItem(open)
+        menu.addItem(.separator())
+        let quit = NSMenuItem(title: "退出 Right Click More", action: #selector(quitApplication(_:)), keyEquivalent: "q")
+        quit.keyEquivalentModifierMask = [.command]
+        quit.target = self
+        menu.addItem(quit)
+        item.menu = menu
+        statusItem = item
+    }
+
+    @objc private func openMainWindow(_ sender: Any?) { showStatus() }
+    @objc private func quitApplication(_ sender: Any?) { NSApp.terminate(sender) }
+
+    private func setActivationPolicy(_ policy: NSApplication.ActivationPolicy) {
+        guard NSApp.activationPolicy() != policy else { return }
+        if !NSApp.setActivationPolicy(policy) {
+            logger.error("Failed to set activation policy to \(policy.rawValue)")
+        }
+    }
+
     private func showStatus() {
+        guard !isTerminating else { return }
+        hasPresentedWindow = true
+        setActivationPolicy(.regular)
         if window == nil {
             let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 700, height: 610),
                                   styleMask: [.titled, .closable, .miniaturizable, .resizable],
@@ -45,9 +108,12 @@ import RightClickMoreCore
             window.title = Product.name
             window.contentView = NSHostingView(rootView: StatusView(model: model))
             window.isReleasedWhenClosed = false
+            window.delegate = self
             window.center()
             self.window = window
         }
+        model.refresh()
+        if window?.isMiniaturized == true { window?.deminiaturize(nil) }
         window?.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
     }
@@ -106,7 +172,7 @@ struct StatusView: View {
                         }
                     }.frame(maxWidth: .infinity, alignment: .leading).padding(6)
                 }
-                Text("关闭窗口后仍可从 Finder 执行动作；退出应用后，下次动作会尝试重新唤起。系统重启等人工验收项目见 S0 验证记录。")
+                Text("关闭窗口后 Dock 图标隐藏，应用继续运行。可从菜单栏鼠标图标打开主窗口或退出；退出后，下次 Finder 动作会尝试重新唤起。")
                     .font(.caption).foregroundStyle(.secondary)
             }.padding(24)
         }.frame(minWidth: 640, minHeight: 530)

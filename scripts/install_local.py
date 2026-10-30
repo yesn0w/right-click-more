@@ -3,6 +3,7 @@
 import argparse
 import ctypes
 from datetime import datetime
+import hashlib
 import os
 from pathlib import Path
 import platform
@@ -15,39 +16,75 @@ import signal
 parser = argparse.ArgumentParser()
 parser.add_argument("--launch", action="store_true")
 parser.add_argument("--configuration", choices=("Debug", "Release"), default="Debug")
+parser.add_argument("--derived-data-path", type=Path, default=Path("build/DerivedData"),
+                    help="Xcode derived data directory, relative to the repository or absolute")
 args = parser.parse_args()
 root = Path(__file__).resolve().parents[1]
-source = root / "build/DerivedData/Build/Products" / args.configuration / "Right Click More.app"
+derived_data = args.derived_data_path.expanduser()
+if not derived_data.is_absolute():
+    derived_data = root / derived_data
+source = derived_data.resolve() / "Build/Products" / args.configuration / "Right Click More.app"
 target = Path.home() / "Applications/Right Click More.app"
 expected_id = "com.yesn0w.rightclickmore"
 
 if platform.mac_ver()[0].split(".")[:2] != ["15", "7"]:
     raise SystemExit("This local S0 installer is only validated for macOS 15.7.x.")
 
-def bundle_id(app):
+def bundle_info(app):
     with (app / "Contents/Info.plist").open("rb") as stream:
-        return plistlib.load(stream)["CFBundleIdentifier"]
+        return plistlib.load(stream)
 
-if not source.is_dir() or bundle_id(source) != expected_id:
+def validate_build(app):
+    for bundle, config, identifier in (
+        (app, "App-Info.plist", expected_id),
+        (app / "Contents/PlugIns/RightClickMoreFinder.appex", "Finder-Info.plist", expected_id + ".finder"),
+    ):
+        info = bundle_info(bundle)
+        expected = plistlib.loads((root / "Config" / config).read_bytes())
+        if info.get("CFBundleIdentifier") != identifier:
+            raise SystemExit(f"Unexpected bundle identifier: {bundle}")
+        for key in ("CFBundleShortVersionString", "CFBundleVersion", "LSUIElement"):
+            if info.get(key) != expected.get(key):
+                raise SystemExit(f"Stale or incompatible build at {bundle}: {key}={info.get(key)!r}, "
+                                 f"expected {expected.get(key)!r}. Rebuild or select --derived-data-path.")
+    if not (app / "Contents/Resources/AppIcon.icns").is_file():
+        raise SystemExit(f"AppIcon.icns is missing: {app}")
+    subprocess.run(["codesign", "--verify", "--deep", "--strict", str(app)], check=True)
+
+def manifest(app):
+    return {str(path.relative_to(app)): hashlib.sha256(path.read_bytes()).hexdigest()
+            for path in app.rglob("*") if path.is_file()}
+
+print(f"Source: {source}", flush=True)
+print(f"Destination: {target}", flush=True)
+if not source.is_dir():
     raise SystemExit("Build the RightClickMore scheme first; expected app bundle is missing.")
-subprocess.run(["codesign", "--verify", "--deep", "--strict", str(source)], check=True)
+if source.resolve() == target.resolve():
+    raise SystemExit("The build source must differ from the installation destination.")
+validate_build(source)
+source_info = bundle_info(source)
+print(f"Version: {source_info['CFBundleShortVersionString']} (build {source_info['CFBundleVersion']})", flush=True)
+source_manifest = manifest(source)
 target.parent.mkdir(parents=True, exist_ok=True)
 if target.exists():
-    if bundle_id(target) != expected_id:
+    if bundle_info(target).get("CFBundleIdentifier") != expected_id:
         raise SystemExit("The existing app at the destination has a different identifier; leaving it untouched.")
     executable = str(target / "Contents/MacOS/Right Click More")
-    if subprocess.run(["pgrep", "-f", re.escape(executable)], stdout=subprocess.DEVNULL).returncode == 0:
+    if subprocess.run(["pgrep", "-f", "^" + re.escape(executable) + "$"], stdout=subprocess.DEVNULL).returncode == 0:
         raise SystemExit("Quit Right Click More before replacing this local build.")
     backups = Path.home() / "Library/Application Support/RightClickMore/BuildBackups"
     backups.mkdir(parents=True, exist_ok=True)
-    archive = backups / (datetime.now().strftime("%Y%m%d-%H%M%S") + ".zip")
+    archive = backups / (datetime.now().strftime("%Y%m%d-%H%M%S-%f") + ".zip")
     subprocess.run(["ditto", "-c", "-k", "--sequesterRsrc", "--keepParent", str(target), str(archive)], check=True)
-    print(f"Previous app backup: {archive}")
+    print(f"Previous app backup: {archive}", flush=True)
 
 with tempfile.TemporaryDirectory(prefix=".rcm-install-", dir=target.parent) as temporary:
     staged = Path(temporary) / target.name
     subprocess.run(["ditto", str(source), str(staged)], check=True)
-    subprocess.run(["codesign", "--verify", "--deep", "--strict", str(staged)], check=True)
+    validate_build(staged)
+    if manifest(staged) != source_manifest:
+        raise SystemExit("Staged files differ from the build; existing installation is intact.")
+    exchanged = False
     if target.exists():
         # Only stop this installed extension, never Finder or other extensions.
         extension = target / "Contents/PlugIns/RightClickMoreFinder.appex/Contents/MacOS/RightClickMoreFinder"
@@ -65,8 +102,19 @@ with tempfile.TemporaryDirectory(prefix=".rcm-install-", dir=target.parent) as t
         rename_swap.restype = ctypes.c_int
         if rename_swap(bytes(staged), bytes(target), 0x00000002) != 0:  # RENAME_SWAP
             raise OSError(ctypes.get_errno(), "Atomic app replacement failed; previous app is intact")
+        exchanged = True
     else:
         staged.rename(target)
-print(f"Installed: {target}")
+    try:
+        validate_build(target)
+        if manifest(target) != source_manifest:
+            raise RuntimeError("Installed files differ from the verified build.")
+    except (Exception, SystemExit):
+        if exchanged:
+            if rename_swap(bytes(staged), bytes(target), 0x00000002) != 0:
+                raise OSError(ctypes.get_errno(), f"Restore failed; recover the previous app from {archive}")
+            print("Installation verification failed; previous app restored.", flush=True)
+        raise
+print(f"Installed and verified: {target}", flush=True)
 if args.launch:
     subprocess.run(["open", str(target)], check=True)
