@@ -10,7 +10,7 @@ public struct TransportNotice: Codable {
     }
 }
 
-public final class SharedStore {
+public final class SharedStore: CreationRecording {
     public let root: URL
     public let requests: URL
     public let claims: URL
@@ -57,6 +57,37 @@ public final class SharedStore {
 
     public func saveConfiguration(_ configuration: ScopeConfiguration) throws {
         try AtomicFile.save(configuration, at: root.appendingPathComponent("scope.json"))
+    }
+
+    public func menuConfiguration() throws -> MenuConfiguration {
+        let url = root.appendingPathComponent("menu.json")
+        guard FileManager.default.fileExists(atPath: url.path) else { return MenuConfiguration() }
+        do {
+            let value = try AtomicFile.decode(MenuConfiguration.self, at: url)
+            guard value.schemaVersion == MenuConfiguration.currentSchemaVersion, value.revision >= 0 else {
+                throw AppFailure(.menuConfiguration, "菜单配置版本不兼容，请恢复默认菜单设置。")
+            }
+            return value
+        } catch {
+            throw AppFailure(.menuConfiguration, "菜单配置无法读取，请在主应用恢复默认菜单设置。")
+        }
+    }
+
+    /// Only the main application's serial executor may write menu preferences.
+    @discardableResult public func saveMenuPreferences(_ preferences: MenuPreferences,
+                                                       restoringDefaults: Bool = false) throws -> MenuConfiguration {
+        let previous: MenuConfiguration
+        if restoringDefaults {
+            previous = (try? menuConfiguration()) ?? MenuConfiguration()
+        } else { previous = try menuConfiguration() }
+        if !restoringDefaults, previous.preferences == preferences { return previous }
+        guard previous.revision < Int.max || restoringDefaults else {
+            throw AppFailure(.menuConfiguration, "菜单配置版本已达上限，请恢复配置文件后重试。")
+        }
+        let next = MenuConfiguration(revision: previous.revision == Int.max ? 1 : previous.revision + 1,
+                                     preferences: preferences)
+        try AtomicFile.save(next, at: root.appendingPathComponent("menu.json"))
+        return next
     }
 
     public func enqueue(_ request: ActionRequest) throws {
@@ -141,7 +172,8 @@ public final class SharedStore {
     public func redactConfirmedResults() throws {
         for value in try recentResults(limit: Int.max) where value.status != .unconfirmed {
             let redacted = ActionResult(id: value.id, action: value.action, status: value.status,
-                                        failure: value.failure, message: value.message, completedAt: value.completedAt)
+                                        failure: value.failure, message: value.message, completedAt: value.completedAt,
+                                        revealStatus: value.revealStatus)
             try AtomicFile.save(redacted, at: item(value.id, in: results))
         }
     }

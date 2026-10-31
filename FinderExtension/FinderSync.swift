@@ -14,6 +14,7 @@ private final class MenuCommand: NSObject {
 final class FinderSync: FIFinderSync {
     private var shared: SharedStore?
     private var configuration = ScopeConfiguration(revision: 0, grant: nil)
+    private var menuConfiguration: MenuConfiguration?
     private var monitors: [DirectoryMonitor] = []
     private let instanceID = UUID()
     private var waiting = Set<UUID>()
@@ -40,18 +41,24 @@ final class FinderSync: FIFinderSync {
         guard let shared else { return }
         do {
             let next = try shared.configuration()
-            let changed = next != configuration
+            let nextMenu = try shared.menuConfiguration()
+            let changed = next != configuration || nextMenu != menuConfiguration
+            if menuConfiguration == nil { lastProblem = nil }
             configuration = next
+            menuConfiguration = nextMenu
             FIFinderSyncController.default().directoryURLs = Set(next.grant.map { [$0.rootURL] } ?? [])
             // Avoid watching a file that we continuously rewrite ourselves.
             if changed || !recordedConnection {
-                try shared.recordConnection(ExtensionConnection(instanceID: instanceID, configurationRevision: next.revision))
+                try shared.recordConnection(ExtensionConnection(instanceID: instanceID, configurationRevision: next.revision,
+                                                               menuRevision: nextMenu.revision))
                 recordedConnection = true
             }
         } catch {
             configuration = ScopeConfiguration(revision: 0, grant: nil)
+            menuConfiguration = nil
+            recordedConnection = false
             FIFinderSyncController.default().directoryURLs = []
-            lastProblem = "目录配置无法读取，请在主应用重新授权。"
+            lastProblem = (error as? AppFailure)?.message ?? "配置无法读取，请打开主应用查看状态。"
         }
     }
 
@@ -59,7 +66,8 @@ final class FinderSync: FIFinderSync {
         commands = commands.filter { Date().timeIntervalSince($0.value.context.capturedAt) <= Product.requestLifetime }
         // Frontmost application is not the owner of a context menu: Finder can be in the background.
         // Finder Sync exposes menu kinds, but no reliable public host-window identifier.
-        guard let grant = configuration.grant else { return nil }
+        guard let grant = configuration.grant, let preferences = menuConfiguration?.preferences,
+              let entry = MenuEntry.makeS1(preferences: preferences) else { return nil }
         let kind: MenuKind
         switch menuKind {
         case .contextualMenuForContainer: kind = .container
@@ -75,7 +83,7 @@ final class FinderSync: FIFinderSync {
 
         let menu = NSMenu()
         menu.autoenablesItems = false
-        menu.addItem(makeItem(.s0, snapshot: snapshot))
+        menu.addItem(makeItem(entry, snapshot: snapshot))
         return menu
     }
 

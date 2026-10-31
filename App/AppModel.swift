@@ -3,6 +3,27 @@ import Combine
 import FinderSync
 import RightClickMoreCore
 
+enum SettingsSection: String, CaseIterable, Identifiable {
+    case statusAndPermissions, newFile, terminal, copyPath
+    var id: Self { self }
+    var title: String {
+        switch self {
+        case .statusAndPermissions: return "状态与授权"
+        case .newFile: return "新建文件"
+        case .terminal: return "打开终端"
+        case .copyPath: return "复制路径"
+        }
+    }
+    var symbol: String {
+        switch self {
+        case .statusAndPermissions: return "checkmark.shield"
+        case .newFile: return "doc.badge.plus"
+        case .terminal: return "terminal"
+        case .copyPath: return "link"
+        }
+    }
+}
+
 @MainActor final class AppModel: ObservableObject {
     @Published var directory: URL?
     @Published var message = "请授权内置磁盘根目录 /，授权后即可在普通本地目录使用。"
@@ -11,6 +32,11 @@ import RightClickMoreCore
     @Published var recent: [ActionResult] = []
     @Published var sharedReady = false
     @Published var recoveryDirectory: URL?
+    @Published var selectedSection: SettingsSection = .statusAndPermissions
+    @Published private(set) var menuConfiguration: MenuConfiguration?
+    @Published private(set) var menuSettingsError: String?
+    @Published private(set) var connectionCheckedAt: Date?
+    @Published private(set) var unrecordedOutput: URL?
 
     var showWindow: (() -> Void)?
     private var shared: SharedStore?
@@ -20,12 +46,15 @@ import RightClickMoreCore
     private var processing = Set<UUID>()
     private var queuedURLs: [URL] = []
     private var draining = false
+    private var menuReadFailed = false
 
-    init() {
+    init(store suppliedStore: SharedStore? = nil) {
         do {
-            let store = try SharedStore.applicationGroup()
+            let store = try suppliedStore ?? SharedStore.applicationGroup()
             shared = store
-            permissions = try PermissionCoordinator(shared: store)
+            // Verification stores must never read or modify the user's private bookmark file.
+            permissions = try PermissionCoordinator(shared: store,
+                bookmarkFile: suppliedStore == nil ? nil : store.root.appendingPathComponent("verification-grant.json"))
             diagnostics = try Diagnostics(directory: store.root.appendingPathComponent("diagnostics"))
             try store.recoverInterruptedRequests()
             try store.pruneOldRecords()
@@ -36,7 +65,7 @@ import RightClickMoreCore
             sharedReady = true
             refresh()
             if let directory {
-                message = directory.path == "/" ? "已恢复根目录授权，可在普通本地目录使用。" : "已恢复原目录授权。点击“授权根目录 /…”可扩大到整个内置磁盘。"
+                message = directory.path == "/" ? "已恢复根目录授权记录，实际操作时将再次验证。" : "已恢复原目录授权记录。点击“授权根目录 /…”可扩大到整个内置磁盘。"
             }
         } catch {
             message = friendly(error).message
@@ -47,18 +76,54 @@ import RightClickMoreCore
         extensionEnabled = FIFinderSyncController.isExtensionEnabled
         guard let shared else { return }
         do {
+            menuConfiguration = try shared.menuConfiguration()
+            if menuReadFailed { menuSettingsError = nil }
+            menuReadFailed = false
+        } catch {
+            menuConfiguration = nil
+            menuReadFailed = true
+            menuSettingsError = "菜单配置无法读取，请恢复全部菜单默认设置。"
+        }
+        do {
             let configuration = try shared.configuration()
             directory = configuration.grant?.rootURL
             recent = try shared.recentResults()
             if let connection = shared.connection() {
                 let versionMatches = connection.configurationRevision == configuration.revision
-                connectionMessage = versionMatches ? "已收到扩展连接记录（不代表持续在线）" : "等待扩展读取新的目录配置"
+                let menuMatches = menuConfiguration.map { connection.menuRevision == $0.revision } ?? false
+                connectionCheckedAt = connection.checkedAt
+                connectionMessage = versionMatches && menuMatches ? "已收到扩展连接记录（不代表持续在线）" : "等待扩展读取最新配置"
+            } else {
+                connectionCheckedAt = nil
+                connectionMessage = "尚未确认扩展通信"
             }
             if let notice = try shared.recentNotice(),
                notice.recordedAt > (recent.first?.completedAt ?? .distantPast) {
                 message = notice.failure.message
             }
         } catch { message = friendly(error).message }
+    }
+
+    func setMenuPreference(_ keyPath: WritableKeyPath<MenuPreferences, Bool>, to enabled: Bool) {
+        guard let shared, let current = menuConfiguration else { return }
+        var next = current.preferences
+        next[keyPath: keyPath] = enabled
+        do {
+            menuConfiguration = try shared.saveMenuPreferences(next)
+            menuSettingsError = nil
+        } catch {
+            // Keep the last committed values published; SwiftUI bindings therefore roll back.
+            menuSettingsError = "设置未保存，请重试。"
+        }
+    }
+
+    func restoreDefaultMenuSettings() {
+        guard let shared else { return }
+        do {
+            menuConfiguration = try shared.saveMenuPreferences(MenuPreferences(), restoringDefaults: true)
+            menuSettingsError = nil
+            menuReadFailed = false
+        } catch { menuSettingsError = "设置未保存，请重试。" }
     }
 
     func authorizeRootDirectory() {
@@ -79,7 +144,7 @@ import RightClickMoreCore
                     throw AppFailure(.outsideScope, "请选择内置启动磁盘的根目录 /。原有授权保持不变。")
                 }
                 try permissions.authorize(url)
-                message = "根目录 / 已授权。启用扩展后即可在普通本地目录使用 Right Click More。"
+                message = "已保存根目录 / 授权。实际操作时将再次验证权限和支持范围。"
                 recoveryDirectory = nil
                 refresh()
             } catch { message = friendly(error).message }
@@ -122,7 +187,9 @@ import RightClickMoreCore
             if let previous = try shared.result(id) {
                 message = previous.message
                 refresh()
-                if previous.status != .succeeded { showWindow?() }
+                if previous.status != .succeeded || previous.revealStatus == .failed || previous.revealStatus == .pending {
+                    showWindow?()
+                }
                 return
             }
             let incoming = try shared.request(id)
@@ -135,6 +202,7 @@ import RightClickMoreCore
             }
             processing.insert(id)
             defer { processing.remove(id) }
+            try shared.menuConfiguration().preferences.validate(incoming.action)
             if incoming.action == .openTerminal {
                 recoveryDirectory = try permissions.withAccess(configuration: configuration) { root in
                     let target = try ContextResolver.resolve(incoming.context, action: incoming.action, root: root)
@@ -146,45 +214,45 @@ import RightClickMoreCore
             // Authorization may change while Terminal launches. Validate again before any side effect.
             let currentConfiguration = try shared.configuration()
             try incoming.validate(expectedID: id, configuration: currentConfiguration)
-            let output = try permissions.withAccess(configuration: currentConfiguration) { root -> URL? in
+            let result = try permissions.withAccess(configuration: currentConfiguration) { root -> ActionResult in
                 let target = try ContextResolver.resolve(incoming.context, action: incoming.action, root: root)
                 try ScopePolicy.validateActionTarget(target, action: incoming.action)
+                try shared.menuConfiguration().preferences.validate(incoming.action)
                 switch incoming.action {
-                case .createMarkdown:
-                    return try FileService.createMarkdown(in: target, root: root, requestID: id) { proposed in
-                        try shared.recordProposedOutput(proposed, for: id)
-                    }
+                case .createTXT, .createMarkdown, .createJSON:
+                    return try FileCreationWorkflow.run(incoming.action.fileType!, in: target, root: root,
+                                                        requestID: id, recording: shared, reveal: FinderPresenter.select)
                 case .copyFullPath:
                     // Authorization and target validation finish before changing the clipboard.
                     NSPasteboard.general.clearContents()
                     guard NSPasteboard.general.setString(target.path, forType: .string) else {
                         throw AppFailure(.io, "无法写入剪贴板，请稍后重试。")
                     }
-                    return nil
+                    return ActionResult(id: id, action: incoming.action, status: .succeeded, message: "完整路径已复制。")
                 case .openTerminal:
                     recoveryDirectory = target
                     try TerminalAdapter.submit(at: target)
-                    return nil
+                    return ActionResult(id: id, action: incoming.action, status: .succeeded,
+                                        message: "Terminal 命令已提交。请在终端核对实际工作目录。")
                 }
             }
-            let summary: String
-            switch incoming.action {
-            case .createMarkdown: summary = "Markdown 文件已创建。定位请求已发送；也可从结果中打开所在目录。"
-            case .copyFullPath: summary = "完整路径已复制。"
-            case .openTerminal: summary = "Terminal 命令已提交。请在终端核对实际工作目录。"
-            }
-            let result = ActionResult(id: id, action: incoming.action, status: .succeeded,
-                                      outputURL: output, message: summary)
-            do { try shared.finish(result) }
-            catch {
-                message = "动作可能已完成，但结果未保存。请检查目录或终端，不要直接重做。"
-                showWindow?()
-                return
+            if incoming.action.fileType == nil {
+                do { try shared.finish(result) }
+                catch {
+                    message = "动作可能已完成，但结果未保存。请检查目录或终端，不要直接重做。"
+                    showWindow?()
+                    return
+                }
             }
             try? diagnostics?.record(result: result, startedAt: start)
-            message = summary
-            if let output { NSWorkspace.shared.activateFileViewerSelecting([output]) }
+            message = result.message
             refresh()
+            if result.revealStatus == .failed || result.revealStatus == .pending { showWindow?() }
+        } catch let failure as CreationReceiptFailure {
+            unrecordedOutput = failure.outputURL
+            message = "文件已创建，但结果未保存。请检查输出，不要重复创建。"
+            refresh()
+            showWindow?()
         } catch {
             let failure = friendly(error)
             message = failure.message
@@ -217,7 +285,49 @@ import RightClickMoreCore
         } catch { message = friendly(error).message }
     }
 
-    func reveal(_ url: URL) { NSWorkspace.shared.activateFileViewerSelecting([url]) }
+    func reveal(_ url: URL) {
+        withRecoveryAccess(to: url) { _ in
+            guard FinderPresenter.select(url) else {
+                throw AppFailure(.io, "未能定位文件，请尝试打开所在目录。")
+            }
+            message = "定位请求已完成。"
+        }
+    }
+
+    func openContainingDirectory(of url: URL) {
+        withRecoveryAccess(to: url) { root in
+            let directory = url.deletingLastPathComponent()
+            try ScopePolicy.validateActionTarget(directory, action: .openTerminal)
+            guard ContextResolver.contains(directory, in: root) else {
+                throw AppFailure(.outsideScope, "所在目录不在当前授权范围内。")
+            }
+            FinderPresenter.openDirectory(directory) { [weak self] error in
+                self?.message = error == nil ? "已请求打开所在目录。" : "未能打开所在目录，请检查目录是否仍存在。"
+            }
+        }
+    }
+
+    func openRecoveryDirectory(_ directory: URL) {
+        withRecoveryAccess(to: directory) { _ in
+            try ScopePolicy.validateActionTarget(directory, action: .openTerminal)
+            FinderPresenter.openDirectory(directory) { [weak self] error in
+                self?.message = error == nil ? "已请求打开待检查目录，请确认上次操作的实际结果。" : "未能打开待检查目录。"
+            }
+        }
+    }
+
+    private func withRecoveryAccess(to url: URL, _ body: (URL) throws -> Void) {
+        guard let shared, let permissions else { return }
+        do {
+            try permissions.withAccess(configuration: shared.configuration()) { root in
+                guard ContextResolver.contains(url, in: root) else {
+                    throw AppFailure(.outsideScope, "恢复目标不在当前授权范围内。")
+                }
+                try ScopePolicy.validateActionTarget(url, action: .copyFullPath)
+                try body(root)
+            }
+        } catch { message = friendly(error).message }
+    }
 
     func clearConfirmedRecords() {
         do {
