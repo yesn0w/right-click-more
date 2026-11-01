@@ -6,7 +6,7 @@ let package = Package(
     platforms: [.macOS("15.5")],
     products: [.library(name: "RightClickMoreCore", targets: ["RightClickMoreCore"])],
     targets: [
-        .target(name: "RightClickMoreCore"),
+        .target(name: "RightClickMoreCore", exclude: ["Resources/README.md"], resources: [.copy("Resources/BlankDocuments")]),
         .testTarget(name: "RightClickMoreCoreTests", dependencies: ["RightClickMoreCore"])
     ]
 )

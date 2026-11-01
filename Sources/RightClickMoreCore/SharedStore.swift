@@ -62,31 +62,67 @@ public final class SharedStore: CreationRecording {
     public func menuConfiguration() throws -> MenuConfiguration {
         let url = root.appendingPathComponent("menu.json")
         guard FileManager.default.fileExists(atPath: url.path) else { return MenuConfiguration() }
-        do {
-            let value = try AtomicFile.decode(MenuConfiguration.self, at: url)
-            guard value.schemaVersion == MenuConfiguration.currentSchemaVersion, value.revision >= 0 else {
-                throw AppFailure(.menuConfiguration, "菜单配置版本不兼容，请恢复默认菜单设置。")
+        do { return try AtomicFile.decode(MenuConfiguration.self, at: url) }
+        catch { throw AppFailure(.menuConfiguration, "菜单配置无法读取或版本不兼容，请在主应用恢复设置。") }
+    }
+
+    /// Main app only. Readers never migrate or repair configuration.
+    public func prepareMenuConfiguration() throws {
+        let file = root.appendingPathComponent("menu.json")
+        do { _ = try menuConfiguration() }
+        catch {
+            let backup = root.appendingPathComponent("menu.previous.json")
+            _ = try AtomicFile.decode(MenuConfiguration.self, at: backup)
+            if FileManager.default.fileExists(atPath: file.path) {
+                try AtomicFile.write(Data(contentsOf: file), at: root.appendingPathComponent("menu-corrupt-\(UUID().uuidString).json"), replacing: false)
             }
-            return value
-        } catch {
-            throw AppFailure(.menuConfiguration, "菜单配置无法读取，请在主应用恢复默认菜单设置。")
+            try AtomicFile.write(Data(contentsOf: backup), at: file)
+        }
+        let current = try menuConfiguration()
+        if current.schemaVersion < MenuConfiguration.currentSchemaVersion {
+            let backup = root.appendingPathComponent("menu-v\(current.schemaVersion).backup.json")
+            if !FileManager.default.fileExists(atPath: backup.path) {
+                try AtomicFile.write(Data(contentsOf: file), at: backup, replacing: false)
+            }
+            _ = try saveMenuSnapshot(preferences: current.preferences, templates: current.templates)
         }
     }
 
-    /// Only the main application's serial executor may write menu preferences.
     @discardableResult public func saveMenuPreferences(_ preferences: MenuPreferences,
                                                        restoringDefaults: Bool = false) throws -> MenuConfiguration {
-        let previous: MenuConfiguration
-        if restoringDefaults {
-            previous = (try? menuConfiguration()) ?? MenuConfiguration()
-        } else { previous = try menuConfiguration() }
+        let previous = restoringDefaults
+            ? ((try? menuConfiguration())
+                ?? (try? AtomicFile.decode(MenuConfiguration.self, at: root.appendingPathComponent("menu.previous.json")))
+                ?? MenuConfiguration())
+            : try menuConfiguration()
         if !restoringDefaults, previous.preferences == preferences { return previous }
+        return try saveMenuSnapshot(preferences: preferences, templates: previous.templates,
+                                    restoringDefaults: restoringDefaults)
+    }
+
+    /// Single main-app writer; resource preparation may run elsewhere, publication must be serialized.
+    @discardableResult public func saveMenuSnapshot(preferences: MenuPreferences, templates: [TemplateSlot],
+                                                    restoringDefaults: Bool = false) throws -> MenuConfiguration {
+        let previous = restoringDefaults
+            ? ((try? menuConfiguration())
+                ?? (try? AtomicFile.decode(MenuConfiguration.self, at: root.appendingPathComponent("menu.previous.json")))
+                ?? MenuConfiguration())
+            : try menuConfiguration()
         guard previous.revision < Int.max || restoringDefaults else {
-            throw AppFailure(.menuConfiguration, "菜单配置版本已达上限，请恢复配置文件后重试。")
+            throw AppFailure(.menuConfiguration, "菜单配置版本已达上限，请恢复配置后重试。")
         }
         let next = MenuConfiguration(revision: previous.revision == Int.max ? 1 : previous.revision + 1,
-                                     preferences: preferences)
-        try AtomicFile.save(next, at: root.appendingPathComponent("menu.json"))
+                                     preferences: preferences, templates: templates)
+        let file = root.appendingPathComponent("menu.json")
+        if FileManager.default.fileExists(atPath: file.path) {
+            let bytes = try Data(contentsOf: file)
+            if (try? menuConfiguration()) != nil {
+                try AtomicFile.write(bytes, at: root.appendingPathComponent("menu.previous.json"))
+            } else {
+                try AtomicFile.write(bytes, at: root.appendingPathComponent("menu-corrupt-\(UUID().uuidString).json"), replacing: false)
+            }
+        }
+        try AtomicFile.save(next, at: file)
         return next
     }
 
