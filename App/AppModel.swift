@@ -2,6 +2,7 @@ import AppKit
 import Combine
 import FinderSync
 import RightClickMoreCore
+import UniformTypeIdentifiers
 
 enum SettingsSection: String, CaseIterable, Identifiable {
     case statusAndPermissions, newFile, terminal, copyPath
@@ -9,7 +10,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .statusAndPermissions: return "状态与授权"
-        case .newFile: return "新建文件"
+        case .newFile: return "创建文件"
         case .terminal: return "打开终端"
         case .copyPath: return "复制路径"
         }
@@ -38,6 +39,20 @@ enum SettingsSection: String, CaseIterable, Identifiable {
     @Published private(set) var connectionCheckedAt: Date?
     @Published private(set) var unrecordedOutput: URL?
 
+    @Published private(set) var templateMessage: String?
+    @Published private(set) var busyTemplateTypes = Set<CreationFileType>()
+    @Published private(set) var templateProblems: [CreationFileType: String] = [:]
+    var templateViewOpener: (URL, @escaping (Error?) -> Void) -> Void = { url, completion in
+        guard NSWorkspace.shared.urlForApplication(toOpen: url) != nil else {
+            completion(AppFailure(.templateView, "未找到此格式的默认程序，请先设置默认打开程序。")); return
+        }
+        let options = NSWorkspace.OpenConfiguration()
+        options.addsToRecentItems = false
+        NSWorkspace.shared.open(url, configuration: options) { _, error in completion(error) }
+    }
+    private var templates: TemplateStore?
+    private var templateViews: TemplateViewStore?
+
     var showWindow: (() -> Void)?
     private var shared: SharedStore?
     private var permissions: PermissionCoordinator?
@@ -52,6 +67,12 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         do {
             let store = try suppliedStore ?? SharedStore.applicationGroup()
             shared = store
+            do { try store.prepareMenuConfiguration() }
+            catch { menuSettingsError = "菜单配置无法恢复，请检查备份或显式恢复设置。" }
+            templates = try TemplateStore(shared: store)
+            templateViews = try TemplateViewStore(root: store.root.appendingPathComponent("template-views", isDirectory: true))
+            try? templates?.prune()
+            try? templateViews?.prune()
             // Verification stores must never read or modify the user's private bookmark file.
             permissions = try PermissionCoordinator(shared: store,
                 bookmarkFile: suppliedStore == nil ? nil : store.root.appendingPathComponent("verification-grant.json"))
@@ -124,6 +145,115 @@ enum SettingsSection: String, CaseIterable, Identifiable {
             menuSettingsError = nil
             menuReadFailed = false
         } catch { menuSettingsError = "设置未保存，请重试。" }
+    }
+
+    func setCreationType(_ type: CreationFileType, mode: CreationMode, enabled: Bool) {
+        guard let shared else { return }
+        do {
+            var preferences = try shared.menuConfiguration().preferences
+            preferences.setEnabled(enabled, mode: mode, type: type)
+            menuConfiguration = try shared.saveMenuPreferences(preferences)
+            menuSettingsError = nil
+        } catch { menuSettingsError = "类型选择未保存，请重试。" }
+    }
+
+    func templateStatus(_ type: CreationFileType) -> String {
+        guard let binding = menuConfiguration?.slot(for: type).binding else { return "未上传模板，将使用默认空白内容" }
+        if let problem = templateProblems[type] { return problem }
+        if templates?.hasResource(binding, type: type) != true { return "模板资源缺失，请重新上传或移除" }
+        return "已上传 · \(binding.name).\(type.fileExtension)"
+    }
+
+    func uploadTemplate(_ type: CreationFileType) {
+        guard !busyTemplateTypes.contains(type), let configuration = menuConfiguration else { return }
+        let panel = NSOpenPanel()
+        panel.title = "上传\(type.displayName)模板"
+        panel.message = "每种类型只保留一个模板，最多 20 MiB。上传成功会替换原模板及名称。"
+        panel.prompt = "上传模板"
+        panel.allowedContentTypes = [UTType(filenameExtension: type.fileExtension) ?? .data]
+        panel.canChooseDirectories = false
+        panel.allowsMultipleSelection = false
+        panel.resolvesAliases = false
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        if url.deletingPathExtension().lastPathComponent.hasPrefix("."), !confirmHiddenName() { return }
+        let accessing = url.startAccessingSecurityScopedResource()
+        busyTemplateTypes.insert(type)
+        let expected = configuration.slot(for: type).revision
+        Task {
+            defer {
+                if accessing { url.stopAccessingSecurityScopedResource() }
+                busyTemplateTypes.remove(type)
+            }
+            do {
+                let prepared = try await Task.detached { try TemplateStore.prepareUpload(url, type: type) }.value
+                try commitTemplateUpload(prepared, type: type, expectedRevision: expected)
+            } catch { templateMessage = friendly(error).message }
+        }
+    }
+
+    func commitTemplateUpload(_ prepared: PreparedTemplate, type: CreationFileType, expectedRevision: Int) throws {
+        guard let templates else { throw AppFailure(.templateInvalid, "模板库尚不可用。") }
+        menuConfiguration = try templates.install(prepared, type: type, expectedRevision: expectedRevision)
+        templateProblems[type] = nil
+        templateMessage = "模板已上传；类型选择保持不变。"
+    }
+
+    func removeTemplate(_ type: CreationFileType) {
+        guard let templates, !busyTemplateTypes.contains(type) else { return }
+        do {
+            menuConfiguration = try templates.remove(type)
+            templateProblems[type] = nil
+            templateMessage = "模板已移除；此类型将使用默认空白内容。"
+        } catch { templateMessage = friendly(error).message }
+    }
+
+    @discardableResult func renameTemplate(_ type: CreationFileType, to name: String, confirmsHidden: Bool = true) -> Bool {
+        guard let templates, !busyTemplateTypes.contains(type) else { return false }
+        if name.hasPrefix("."), confirmsHidden, !confirmHiddenName() { return false }
+        do {
+            menuConfiguration = try templates.rename(type, to: name)
+            templateMessage = "模板名称已保存。"
+            return true
+        } catch { templateMessage = friendly(error).message; return false }
+    }
+
+    private func confirmHiddenName() -> Bool {
+        let alert = NSAlert()
+        alert.messageText = "使用隐藏文件名？"
+        alert.informativeText = "以点开头的文件在 Finder 中默认可能不显示。"
+        alert.addButton(withTitle: "继续")
+        alert.addButton(withTitle: "取消")
+        return alert.runModal() == .alertFirstButtonReturn
+    }
+
+    func viewTemplate(_ type: CreationFileType) {
+        guard let configuration = menuConfiguration, configuration.slot(for: type).binding != nil,
+              let templates, let templateViews, !busyTemplateTypes.contains(type) else { return }
+        busyTemplateTypes.insert(type)
+        let selection = CreationSelection(mode: .template, fileType: type,
+                                          templateRevision: configuration.slot(for: type).revision)
+        Task {
+            defer { busyTemplateTypes.remove(type) }
+            do {
+                let url = try await Task.detached {
+                    try templateViews.make(templates.payload(for: selection, configuration: configuration))
+                }.value
+                templateViewOpener(url) { [weak self] error in
+                    Task { @MainActor in
+                        if let error {
+                            self?.templateMessage = (error as? AppFailure)?.message
+                                ?? "默认程序未能打开只读查看副本：\(error.localizedDescription)"
+                        } else {
+                            self?.templateMessage = "已使用默认程序打开只读查看副本；另存不会更新模板。"
+                        }
+                    }
+                }
+            } catch {
+                let failure = friendly(error)
+                templateMessage = failure.message
+                if failure.code == .templateInvalid { templateProblems[type] = failure.message }
+            }
+        }
     }
 
     func authorizeRootDirectory() {
@@ -202,7 +332,12 @@ enum SettingsSection: String, CaseIterable, Identifiable {
             }
             processing.insert(id)
             defer { processing.remove(id) }
-            try shared.menuConfiguration().preferences.validate(incoming.action)
+            let menu = try shared.menuConfiguration()
+            try menu.validate(incoming)
+            var creationPayload: CreationPayload?
+            if incoming.action == .createFile, let selection = incoming.creation, let templates {
+                creationPayload = try await Task.detached { try templates.payload(for: selection, configuration: menu) }.value
+            }
             if incoming.action == .openTerminal {
                 recoveryDirectory = try permissions.withAccess(configuration: configuration) { root in
                     let target = try ContextResolver.resolve(incoming.context, action: incoming.action, root: root)
@@ -217,11 +352,15 @@ enum SettingsSection: String, CaseIterable, Identifiable {
             let result = try permissions.withAccess(configuration: currentConfiguration) { root -> ActionResult in
                 let target = try ContextResolver.resolve(incoming.context, action: incoming.action, root: root)
                 try ScopePolicy.validateActionTarget(target, action: incoming.action)
-                try shared.menuConfiguration().preferences.validate(incoming.action)
+                try shared.menuConfiguration().validate(incoming)
                 switch incoming.action {
                 case .createTXT, .createMarkdown, .createJSON:
                     return try FileCreationWorkflow.run(incoming.action.fileType!, in: target, root: root,
                                                         requestID: id, recording: shared, reveal: FinderPresenter.select)
+                case .createFile:
+                    guard let payload = creationPayload else { throw AppFailure(.invalidRequest, "缺少创建文件参数。") }
+                    return try FileCreationWorkflow.run(payload, in: target, root: root, requestID: id,
+                                                        recording: shared, reveal: FinderPresenter.select)
                 case .copyFullPath:
                     // Authorization and target validation finish before changing the clipboard.
                     NSPasteboard.general.clearContents()
@@ -236,7 +375,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
                                         message: "Terminal 命令已提交。请在终端核对实际工作目录。")
                 }
             }
-            if incoming.action.fileType == nil {
+            if incoming.action.fileType == nil && incoming.action != .createFile {
                 do { try shared.finish(result) }
                 catch {
                     message = "动作可能已完成，但结果未保存。请检查目录或终端，不要直接重做。"
@@ -264,6 +403,9 @@ enum SettingsSection: String, CaseIterable, Identifiable {
                 try? diagnostics?.record(result: result, startedAt: start)
             }
             refresh()
+            if failure.code == .templateInvalid, let type = request?.creation?.fileType {
+                templateProblems[type] = failure.message
+            }
             showWindow?()
         }
     }

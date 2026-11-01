@@ -2,7 +2,7 @@ import Foundation
 
 public enum Product {
     public static let name = "Right Click More"
-    public static let version = "0.1.2"
+    public static let version = "0.2.0"
     public static let bundleID = "com.yesn0w.rightclickmore"
     public static let extensionID = "com.yesn0w.rightclickmore.finder"
     public static let groupID = "K6927C9BS8.com.yesn0w.rightclickmore"
@@ -12,14 +12,14 @@ public enum Product {
 
 public enum ActionKind: String, Codable, CaseIterable {
     case createMarkdown, copyFullPath, openTerminal
-    case createTXT, createJSON
+    case createTXT, createJSON, createFile
 
     public var fileType: BuiltinFileType? {
         switch self {
         case .createTXT: return .txt
         case .createMarkdown: return .markdown
         case .createJSON: return .json
-        case .copyFullPath, .openTerminal: return nil
+        case .copyFullPath, .openTerminal, .createFile: return nil
         }
     }
 }
@@ -107,9 +107,11 @@ public struct ActionRequest: Codable {
     public let grantID: UUID
     public let configurationRevision: Int
     public let createdAt: Date
+    public let creation: CreationSelection?
 
     public init(id: UUID = UUID(), action: ActionKind, context: FinderContextSnapshot,
-                grant: DirectoryGrant, configurationRevision: Int, createdAt: Date = Date()) {
+                grant: DirectoryGrant, configurationRevision: Int, createdAt: Date = Date(),
+                creation: CreationSelection? = nil) {
         schemaVersion = Product.protocolVersion
         self.id = id
         self.action = action
@@ -117,6 +119,7 @@ public struct ActionRequest: Codable {
         grantID = grant.id
         self.configurationRevision = configurationRevision
         self.createdAt = createdAt
+        self.creation = creation
     }
 
     public func validate(expectedID: UUID, configuration: ScopeConfiguration, now: Date = Date()) throws {
@@ -144,7 +147,7 @@ public enum OperationStatus: String, Codable {
 public enum FailureCode: String, Codable {
     case invalidRequest, expiredRequest, permission, outsideScope, unsupportedContext
     case missingTarget, io, interrupted, launchFailed, automationDenied, terminalFailed
-    case featureDisabled, menuConfiguration
+    case featureDisabled, menuConfiguration, templateInvalid, templateChanged, templateView
 }
 
 public struct AppFailure: Error, LocalizedError, Codable {
@@ -213,9 +216,14 @@ public enum WakeURL {
 public struct MenuEntry: Equatable {
     public let title: String
     public let action: ActionKind?
+    public enum Role: Equatable { case normal, heading, separator }
     public let children: [MenuEntry]
-    public init(_ title: String, action: ActionKind? = nil, children: [MenuEntry] = []) {
+    public let role: Role
+    public let creation: CreationSelection?
+    public init(_ title: String, action: ActionKind? = nil, children: [MenuEntry] = [],
+                role: Role = .normal, creation: CreationSelection? = nil) {
         self.title = title; self.action = action; self.children = children
+        self.role = role; self.creation = creation
     }
 
     public static let s0 = MenuEntry(Product.name, children: [

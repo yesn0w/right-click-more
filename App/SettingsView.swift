@@ -5,6 +5,7 @@ import RightClickMoreCore
 struct SettingsView: View {
     @ObservedObject var model: AppModel
     @Environment(\.displayScale) private var displayScale
+    @State private var renamingType: CreationFileType?
 
     private var selection: Binding<SettingsSection?> {
         Binding(get: { model.selectedSection }, set: { if let value = $0 { model.selectedSection = value } })
@@ -84,43 +85,88 @@ struct SettingsView: View {
 
     private var newFilePage: some View {
         VStack(alignment: .leading, spacing: 20) {
-            pageHeader("新建文件", description: "在 Finder 右键菜单中快速创建文件。")
+            pageHeader("创建文件", description: "分别选择空白文件与模板文件的类型。未上传模板时使用相同的默认空白内容。")
             GroupBox {
-                switchRow("启用新建文件", keyPath: \.newFileEnabled, identifier: "menu.newFileEnabled")
+                switchRow("启用创建文件", keyPath: \.newFileEnabled, identifier: "menu.newFileEnabled")
             }
-            GroupBox("可新建的文件类型") {
-                VStack(alignment: .leading, spacing: 18) {
-                    fileTypeRow(.txt, keyPath: \.txtEnabled)
-                    fileTypeRow(.markdown, keyPath: \.markdownEnabled)
-                    fileTypeRow(.json, keyPath: \.jsonEnabled)
-                }
-                .padding(12)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .disabled(settingsUnavailable || model.menuConfiguration?.preferences.newFileEnabled != true)
+            GroupBox("创建空白文件") {
+                VStack(alignment: .leading, spacing: 16) {
+                    ForEach(CreationFileType.allCases, id: \.self) { type in
+                        VStack(alignment: .leading, spacing: 4) {
+                            creationTypeToggle(type, mode: .blank)
+                            Text(blankDescription(type)).font(.caption).foregroundStyle(.secondary).padding(.leading, 20)
+                        }
+                    }
+                }.padding(12).frame(maxWidth: .infinity, alignment: .leading)
             }
-            if let preferences = model.menuConfiguration?.preferences,
-               preferences.newFileEnabled && !BuiltinFileType.allCases.contains(where: { preferences.isEnabled($0.action) }) {
-                Text("请选择文件类型；未选择时不会显示新建文件菜单。")
-                    .font(.callout).foregroundStyle(.secondary)
+            GroupBox("创建模板文件") {
+                VStack(alignment: .leading, spacing: 16) {
+                    ForEach(CreationFileType.allCases, id: \.self) { type in
+                        templateRow(type)
+                        if type != CreationFileType.allCases.last { Divider() }
+                    }
+                }.padding(12).frame(maxWidth: .infinity, alignment: .leading)
             }
+            if let message = model.templateMessage {
+                Text(message).font(.callout).textSelection(.enabled).accessibilityIdentifier("template.message")
+            }
+            Text("每种类型最多上传一个模板。查看模板会用默认程序打开只读副本；在外部程序另存不会更新模板。")
+                .font(.caption).foregroundStyle(.secondary)
+        }
+        .sheet(isPresented: Binding(get: { renamingType != nil }, set: { if !$0 { renamingType = nil } })) {
+            if let type = renamingType { TemplateRenameSheet(model: model, type: type) }
         }
     }
 
-    private func fileTypeRow(_ type: BuiltinFileType,
-                             keyPath: WritableKeyPath<MenuPreferences, Bool>) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Toggle(isOn: preference(keyPath)) {
-                HStack {
-                    Text(type.displayName)
-                    Spacer()
-                    Text(".\(type.fileExtension)").foregroundStyle(.secondary).monospaced()
-                }
+    private func creationTypeToggle(_ type: CreationFileType, mode: CreationMode) -> some View {
+        Toggle(isOn: Binding(get: {
+            guard let preferences = model.menuConfiguration?.preferences else { return false }
+            // Preserve the stored choices visually even when the global switch is off.
+            var shown = preferences
+            shown.newFileEnabled = true
+            return shown.isEnabled(mode: mode, type: type)
+        }, set: { model.setCreationType(type, mode: mode, enabled: $0) })) {
+            HStack {
+                Text(type.displayName)
+                Spacer()
+                Text(".\(type.fileExtension)").foregroundStyle(.secondary).monospaced()
             }
-            .toggleStyle(.checkbox)
-            .accessibilityLabel(type.menuTitle)
-            .accessibilityIdentifier("menu.type.\(type.rawValue)")
-            Text("\(type.defaultFileName) · \(type.contentDescription)")
-                .font(.caption).foregroundStyle(.secondary).padding(.leading, 20)
+        }
+        .toggleStyle(.checkbox)
+        .disabled(settingsUnavailable)
+        .accessibilityLabel("\(mode == .blank ? "创建空白文件" : "创建模板文件") \(type.menuTitle)")
+        .accessibilityIdentifier("creation.\(mode.rawValue).\(type.rawValue)")
+    }
+
+    private func blankDescription(_ type: CreationFileType) -> String {
+        switch type {
+        case .txt: return "未命名.txt · 空白文本"
+        case .markdown: return "未命名.md · 初始内容：# 标题"
+        case .json: return "未命名.json · 初始内容：{}"
+        default: return "\(type.defaultFileName) · 有效的空白办公文档"
+        }
+    }
+
+    private func templateRow(_ type: CreationFileType) -> some View {
+        let hasTemplate = model.menuConfiguration?.slot(for: type).binding != nil
+        let busy = model.busyTemplateTypes.contains(type)
+        return VStack(alignment: .leading, spacing: 8) {
+            creationTypeToggle(type, mode: .template)
+            Text(model.templateStatus(type)).font(.caption).foregroundStyle(.secondary)
+                .textSelection(.enabled).accessibilityIdentifier("template.status.\(type.rawValue)")
+            HStack(spacing: 12) {
+                Button("上传模板…") { model.uploadTemplate(type) }
+                    .accessibilityIdentifier("template.upload.\(type.rawValue)")
+                Button("移除模板") { model.removeTemplate(type) }
+                    .disabled(!hasTemplate).accessibilityIdentifier("template.remove.\(type.rawValue)")
+                Button("重命名") { renamingType = type }
+                    .disabled(!hasTemplate).accessibilityIdentifier("template.rename.\(type.rawValue)")
+                Button("查看模板") { model.viewTemplate(type) }
+                    .disabled(!hasTemplate).accessibilityIdentifier("template.view.\(type.rawValue)")
+                if busy { ProgressView().controlSize(.small) }
+            }
+            .controlSize(.small)
+            .disabled(settingsUnavailable || busy)
         }
     }
 
@@ -174,7 +220,7 @@ struct SettingsView: View {
                     .accessibilityIdentifier("menu.saveError")
             }
             if let preferences = model.menuConfiguration?.preferences,
-               MenuEntry.makeS1(preferences: preferences) == nil {
+               MenuEntry.makeS2(configuration: model.menuConfiguration ?? MenuConfiguration(preferences: preferences)) == nil {
                 Text("全部功能已关闭，Finder 中将隐藏 Right Click More。")
                     .font(.callout).foregroundStyle(.secondary)
             }
@@ -186,6 +232,43 @@ struct SettingsView: View {
                     .disabled(!model.sharedReady).accessibilityIdentifier("menu.restoreDefaults")
             }.padding(.top, 12)
         }
+    }
+}
+
+private struct TemplateRenameSheet: View {
+    @ObservedObject var model: AppModel
+    let type: CreationFileType
+    @Environment(\.dismiss) private var dismiss
+    @State private var name: String
+    @State private var saveFailed = false
+
+    init(model: AppModel, type: CreationFileType) {
+        self.model = model; self.type = type
+        _name = State(initialValue: model.menuConfiguration?.slot(for: type).binding?.name ?? "")
+    }
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("重命名模板").font(.title2.bold())
+            Text("保存后，新建文件使用此名称；模板内容和已有文件不变。")
+                .font(.callout).foregroundStyle(.secondary)
+            HStack {
+                TextField("模板名称", text: $name).textFieldStyle(.roundedBorder)
+                    .accessibilityIdentifier("template.rename.name")
+                Text(".\(type.fileExtension)").foregroundStyle(.secondary)
+            }
+            if saveFailed, let message = model.templateMessage {
+                Text(message).font(.callout).foregroundStyle(.red)
+            }
+            HStack {
+                Spacer()
+                Button("取消") { dismiss() }.keyboardShortcut(.cancelAction)
+                    .accessibilityIdentifier("template.rename.cancel")
+                Button("保存") {
+                    if model.renameTemplate(type, to: name) { dismiss() } else { saveFailed = true }
+                }
+                .keyboardShortcut(.defaultAction).accessibilityIdentifier("template.rename.save")
+            }
+        }.padding(24).frame(width: 420)
     }
 }
 

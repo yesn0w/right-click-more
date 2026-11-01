@@ -4,10 +4,11 @@ import RightClickMoreCore
 
 private final class MenuCommand: NSObject {
     let action: ActionKind
+    let creation: CreationSelection?
     let context: FinderContextSnapshot
     let configuration: ScopeConfiguration
-    init(action: ActionKind, context: FinderContextSnapshot, configuration: ScopeConfiguration) {
-        self.action = action; self.context = context; self.configuration = configuration
+    init(action: ActionKind, context: FinderContextSnapshot, configuration: ScopeConfiguration, creation: CreationSelection?) {
+        self.action = action; self.context = context; self.configuration = configuration; self.creation = creation
     }
 }
 
@@ -66,8 +67,8 @@ final class FinderSync: FIFinderSync {
         commands = commands.filter { Date().timeIntervalSince($0.value.context.capturedAt) <= Product.requestLifetime }
         // Frontmost application is not the owner of a context menu: Finder can be in the background.
         // Finder Sync exposes menu kinds, but no reliable public host-window identifier.
-        guard let grant = configuration.grant, let preferences = menuConfiguration?.preferences,
-              let entry = MenuEntry.makeS1(preferences: preferences) else { return nil }
+        guard let grant = configuration.grant, let menuConfiguration,
+              let entry = MenuEntry.makeS2(configuration: menuConfiguration) else { return nil }
         let kind: MenuKind
         switch menuKind {
         case .contextualMenuForContainer: kind = .container
@@ -88,7 +89,9 @@ final class FinderSync: FIFinderSync {
     }
 
     private func makeItem(_ entry: MenuEntry, snapshot: FinderContextSnapshot) -> NSMenuItem {
+        if entry.role == .separator { return .separator() }
         let item = NSMenuItem(title: entry.title, action: nil, keyEquivalent: "")
+        item.isEnabled = entry.role != .heading
         if let action = entry.action {
             item.target = self
             item.action = #selector(performAction(_:))
@@ -96,7 +99,7 @@ final class FinderSync: FIFinderSync {
             // and pass only the stable integer tag instead of relying on representedObject.
             item.tag = nextCommandTag
             nextCommandTag += 1
-            commands[item.tag] = MenuCommand(action: action, context: snapshot, configuration: configuration)
+            commands[item.tag] = MenuCommand(action: action, context: snapshot, configuration: configuration, creation: entry.creation)
         }
         if !entry.children.isEmpty {
             let submenu = NSMenu(title: entry.title)
@@ -117,7 +120,7 @@ final class FinderSync: FIFinderSync {
         guard let command = commands.removeValue(forKey: sender.tag),
               let grant = command.configuration.grant, let shared else { return }
         let request = ActionRequest(action: command.action, context: command.context,
-                                    grant: grant, configurationRevision: command.configuration.revision)
+                                    grant: grant, configurationRevision: command.configuration.revision, creation: command.creation)
         do {
             try shared.enqueue(request)
             waiting.insert(request.id)
