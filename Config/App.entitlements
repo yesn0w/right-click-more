@@ -5,6 +5,4 @@
 <key>com.apple.security.application-groups</key><array><string>K6927C9BS8.com.yesn0w.rightclickmore</string></array>
 <key>com.apple.security.files.user-selected.read-write</key><true/>
 <key>com.apple.security.files.bookmarks.app-scope</key><true/>
-<key>com.apple.security.automation.apple-events</key><true/>
-<key>com.apple.security.temporary-exception.apple-events</key><array><string>com.apple.Terminal</string></array>
 </dict></plist>

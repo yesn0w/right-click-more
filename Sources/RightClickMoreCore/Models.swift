@@ -2,7 +2,7 @@ import Foundation
 
 public enum Product {
     public static let name = "Right Click More"
-    public static let version = "0.2.0"
+    public static let version = "0.3.0"
     public static let bundleID = "com.yesn0w.rightclickmore"
     public static let extensionID = "com.yesn0w.rightclickmore.finder"
     public static let groupID = "K6927C9BS8.com.yesn0w.rightclickmore"
@@ -13,13 +13,14 @@ public enum Product {
 public enum ActionKind: String, Codable, CaseIterable {
     case createMarkdown, copyFullPath, openTerminal
     case createTXT, createJSON, createFile
+    case openTerminalApplication
 
     public var fileType: BuiltinFileType? {
         switch self {
         case .createTXT: return .txt
         case .createMarkdown: return .markdown
         case .createJSON: return .json
-        case .copyFullPath, .openTerminal, .createFile: return nil
+        case .copyFullPath, .openTerminal, .createFile, .openTerminalApplication: return nil
         }
     }
 }
@@ -108,10 +109,11 @@ public struct ActionRequest: Codable {
     public let configurationRevision: Int
     public let createdAt: Date
     public let creation: CreationSelection?
+    public let terminal: TerminalSelection?
 
     public init(id: UUID = UUID(), action: ActionKind, context: FinderContextSnapshot,
                 grant: DirectoryGrant, configurationRevision: Int, createdAt: Date = Date(),
-                creation: CreationSelection? = nil) {
+                creation: CreationSelection? = nil, terminal: TerminalSelection? = nil) {
         schemaVersion = Product.protocolVersion
         self.id = id
         self.action = action
@@ -120,6 +122,7 @@ public struct ActionRequest: Codable {
         self.configurationRevision = configurationRevision
         self.createdAt = createdAt
         self.creation = creation
+        self.terminal = terminal
     }
 
     public func validate(expectedID: UUID, configuration: ScopeConfiguration, now: Date = Date()) throws {
@@ -148,6 +151,7 @@ public enum FailureCode: String, Codable {
     case invalidRequest, expiredRequest, permission, outsideScope, unsupportedContext
     case missingTarget, io, interrupted, launchFailed, automationDenied, terminalFailed
     case featureDisabled, menuConfiguration, templateInvalid, templateChanged, templateView
+    case terminalChanged
 }
 
 public struct AppFailure: Error, LocalizedError, Codable {
@@ -220,10 +224,14 @@ public struct MenuEntry: Equatable {
     public let children: [MenuEntry]
     public let role: Role
     public let creation: CreationSelection?
+    public let terminal: TerminalSelection?
+    public let isEnabled: Bool
     public init(_ title: String, action: ActionKind? = nil, children: [MenuEntry] = [],
-                role: Role = .normal, creation: CreationSelection? = nil) {
+                role: Role = .normal, creation: CreationSelection? = nil,
+                terminal: TerminalSelection? = nil, isEnabled: Bool = true) {
         self.title = title; self.action = action; self.children = children
         self.role = role; self.creation = creation
+        self.terminal = terminal; self.isEnabled = isEnabled
     }
 
     public static let s0 = MenuEntry(Product.name, children: [

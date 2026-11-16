@@ -69,11 +69,10 @@ for target, paths in source_paths.items():
     phases[target].append(add(target + ":frameworks", "PBXFrameworksBuildPhase", buildActionMask=2147483647,
                              files=linked, runOnlyForDeploymentPostprocessing=0))
 
-resource = ref("App/Resources/OpenTerminal.applescript", "text")
 assets = ref("App/Assets.xcassets", "folder.assetcatalog")
 blank_documents = ref("Sources/RightClickMoreCore/Resources/BlankDocuments", "folder")
 phases["App"].append(add("App:resources", "PBXResourcesBuildPhase", buildActionMask=2147483647,
-                         files=[build_file("terminal-resource", resource), build_file("app-assets", assets),
+                         files=[build_file("app-assets", assets),
                                 build_file("blank-documents", blank_documents)],
                          runOnlyForDeploymentPostprocessing=0))
 phases["Tests"].append(add("Tests:resources", "PBXResourcesBuildPhase", buildActionMask=2147483647,
@@ -88,7 +87,7 @@ config_refs = [ref(path, "text.plist.entitlements" if path.endswith(".entitlemen
                for path in ("Config/App-Info.plist", "Config/Finder-Info.plist",
                             "Config/App.entitlements", "Config/Finder.entitlements")]
 config_group = add("group:config", "PBXGroup", name="Configuration",
-                   children=config_refs + [resource, assets, blank_documents], sourceTree="<group>")
+                   children=config_refs + [assets, blank_documents], sourceTree="<group>")
 product_group = add("group:products", "PBXGroup", name="Products", children=list(products.values()), sourceTree="<group>")
 main_group = add("group:main", "PBXGroup", children=source_groups + [config_group, product_group], sourceTree="<group>")
 

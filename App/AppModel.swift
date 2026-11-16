@@ -50,6 +50,18 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         options.addsToRecentItems = false
         NSWorkspace.shared.open(url, configuration: options) { _, error in completion(error) }
     }
+    @Published private(set) var installedTerminals = Set<TerminalApplication>()
+    var terminalAdapter = TerminalAdapter()
+    func refreshTerminals() { installedTerminals = TerminalAdapter.installedApplications() }
+    func setDefaultTerminal(_ application: TerminalApplication) {
+        guard installedTerminals.contains(application), let shared else { return }
+        do {
+            var preferences = try shared.menuConfiguration().preferences
+            preferences.defaultTerminal = application
+            menuConfiguration = try shared.saveMenuPreferences(preferences)
+            menuSettingsError = nil
+        } catch { menuSettingsError = "默认终端未保存，请重试。" }
+    }
     private var templates: TemplateStore?
     private var templateViews: TemplateViewStore?
 
@@ -64,6 +76,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
     private var menuReadFailed = false
 
     init(store suppliedStore: SharedStore? = nil) {
+        refreshTerminals()
         do {
             let store = try suppliedStore ?? SharedStore.applicationGroup()
             shared = store
@@ -338,42 +351,38 @@ enum SettingsSection: String, CaseIterable, Identifiable {
             if incoming.action == .createFile, let selection = incoming.creation, let templates {
                 creationPayload = try await Task.detached { try templates.payload(for: selection, configuration: menu) }.value
             }
-            if incoming.action == .openTerminal {
-                recoveryDirectory = try permissions.withAccess(configuration: configuration) { root in
-                    let target = try ContextResolver.resolve(incoming.context, action: incoming.action, root: root)
-                    try ScopePolicy.validateActionTarget(target, action: incoming.action)
-                    return target
+            let current = try shared.configuration()
+            try incoming.validate(expectedID: id, configuration: current)
+            let root = try permissions.startAccess(configuration: current)
+            defer { root.stopAccessingSecurityScopedResource() }
+            let target = try ContextResolver.resolve(incoming.context, action: incoming.action, root: root)
+            try ScopePolicy.validateActionTarget(target, action: incoming.action)
+            try shared.menuConfiguration().validate(incoming)
+            let result: ActionResult
+            switch incoming.action {
+            case .createTXT, .createMarkdown, .createJSON:
+                result = try FileCreationWorkflow.run(incoming.action.fileType!, in: target, root: root,
+                                                    requestID: id, recording: shared, reveal: FinderPresenter.select)
+            case .createFile:
+                guard let payload = creationPayload else { throw AppFailure(.invalidRequest, "缺少创建文件参数。") }
+                result = try FileCreationWorkflow.run(payload, in: target, root: root, requestID: id,
+                                                    recording: shared, reveal: FinderPresenter.select)
+            case .copyFullPath:
+                // Authorization and target validation finish before changing the clipboard.
+                NSPasteboard.general.clearContents()
+                guard NSPasteboard.general.setString(target.path, forType: .string) else {
+                    throw AppFailure(.io, "无法写入剪贴板，请稍后重试。")
                 }
-                try await TerminalAdapter.prepare()
-            }
-            // Authorization may change while Terminal launches. Validate again before any side effect.
-            let currentConfiguration = try shared.configuration()
-            try incoming.validate(expectedID: id, configuration: currentConfiguration)
-            let result = try permissions.withAccess(configuration: currentConfiguration) { root -> ActionResult in
-                let target = try ContextResolver.resolve(incoming.context, action: incoming.action, root: root)
-                try ScopePolicy.validateActionTarget(target, action: incoming.action)
-                try shared.menuConfiguration().validate(incoming)
-                switch incoming.action {
-                case .createTXT, .createMarkdown, .createJSON:
-                    return try FileCreationWorkflow.run(incoming.action.fileType!, in: target, root: root,
-                                                        requestID: id, recording: shared, reveal: FinderPresenter.select)
-                case .createFile:
-                    guard let payload = creationPayload else { throw AppFailure(.invalidRequest, "缺少创建文件参数。") }
-                    return try FileCreationWorkflow.run(payload, in: target, root: root, requestID: id,
-                                                        recording: shared, reveal: FinderPresenter.select)
-                case .copyFullPath:
-                    // Authorization and target validation finish before changing the clipboard.
-                    NSPasteboard.general.clearContents()
-                    guard NSPasteboard.general.setString(target.path, forType: .string) else {
-                        throw AppFailure(.io, "无法写入剪贴板，请稍后重试。")
-                    }
-                    return ActionResult(id: id, action: incoming.action, status: .succeeded, message: "完整路径已复制。")
-                case .openTerminal:
-                    recoveryDirectory = target
-                    try TerminalAdapter.submit(at: target)
-                    return ActionResult(id: id, action: incoming.action, status: .succeeded,
-                                        message: "Terminal 命令已提交。请在终端核对实际工作目录。")
+                result = ActionResult(id: id, action: incoming.action, status: .succeeded, message: "完整路径已复制。")
+            case .openTerminal, .openTerminalApplication:
+                let selection = incoming.terminal ?? TerminalSelection(application: .terminal, mode: .window)
+                recoveryDirectory = target
+                try await terminalAdapter.open(selection, at: target) {
+                    try incoming.validate(expectedID: id, configuration: shared.configuration())
+                    try shared.menuConfiguration().validate(incoming)
                 }
+                result = ActionResult(id: id, action: incoming.action, status: .succeeded,
+                                      message: "\(selection.application.displayName) 打开请求已提交。")
             }
             if incoming.action.fileType == nil && incoming.action != .createFile {
                 do { try shared.finish(result) }

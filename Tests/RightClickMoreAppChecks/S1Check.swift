@@ -48,7 +48,9 @@ import RightClickMoreCore
                 let clipboardBefore = NSPasteboard.general.changeCount
                 for action in ActionKind.allCases {
                     let request = ActionRequest(action: action, context: .init(kind: .container, targetedURL: files, selectedURLs: []),
-                                                grant: grant, configurationRevision: 9)
+                                                grant: grant, configurationRevision: 9,
+                                                creation: action == .createFile ? .init(mode: .blank, fileType: .markdown) : nil,
+                                                terminal: action == .openTerminalApplication ? .init(application: .terminal, mode: .tab) : nil)
                     try store.enqueue(request)
                     model.selectedSection = .newFile
                     model.handle(WakeURL.make(request.id))

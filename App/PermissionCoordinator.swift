@@ -50,6 +50,12 @@ final class PermissionCoordinator {
     }
 
     func withAccess<T>(configuration: ScopeConfiguration, _ body: (URL) throws -> T) throws -> T {
+        let root = try startAccess(configuration: configuration)
+        defer { root.stopAccessingSecurityScopedResource() }
+        return try body(root)
+    }
+
+    func startAccess(configuration: ScopeConfiguration) throws -> URL {
         guard let expected = configuration.grant,
               let record = try? AtomicFile.decode(SavedGrant.self, at: file),
               record.grant.id == expected.id, record.revision == configuration.revision else {
@@ -67,8 +73,12 @@ final class PermissionCoordinator {
               root.startAccessingSecurityScopedResource() else {
             throw AppFailure(.permission, "目录授权已失效或目录已移动，请重新选择。")
         }
-        defer { root.stopAccessingSecurityScopedResource() }
-        try ScopePolicy.validateRoot(root)
-        return try body(root)
+        do {
+            try ScopePolicy.validateRoot(root)
+            return root
+        } catch {
+            root.stopAccessingSecurityScopedResource()
+            throw error
+        }
     }
 }

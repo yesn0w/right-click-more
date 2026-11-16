@@ -178,21 +178,44 @@ struct SettingsView: View {
             }
             GroupBox {
                 HStack(spacing: 16) {
-                    Text("支持的应用")
+                    Text("默认终端")
                     Spacer(minLength: 16)
-                    Picker("支持的应用", selection: .constant("com.apple.Terminal")) {
-                        Text("系统 Terminal").tag("com.apple.Terminal")
+                    Picker("默认终端", selection: Binding(
+                        get: { model.menuConfiguration?.preferences.defaultTerminal ?? .terminal },
+                        set: { model.setDefaultTerminal($0) })) {
+                        ForEach(TerminalApplication.allCases) { application in
+                            Text(application.displayName + (model.installedTerminals.contains(application) ? "" : "（未安装）"))
+                                .tag(application).disabled(!model.installedTerminals.contains(application))
+                        }
                     }
-                    .pickerStyle(.menu)
-                    .labelsHidden()
-                    .frame(width: 180)
-                    .accessibilityLabel("支持的应用")
-                    .accessibilityIdentifier("terminal.application")
+                    .pickerStyle(.menu).labelsHidden().frame(width: 190)
+                    .disabled(settingsUnavailable)
+                    .accessibilityLabel("默认终端").accessibilityIdentifier("terminal.application")
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(10)
             }
-            Text("文件使用其父目录，文件夹使用自身。首次实际打开终端时，系统可能请求自动化授权。")
+            GroupBox("软件安装状态") {
+                VStack(alignment: .leading, spacing: 12) {
+                    ForEach(TerminalApplication.allCases) { application in
+                        HStack {
+                            Text(application.displayName)
+                            Spacer()
+                            Text(model.installedTerminals.contains(application) ? "已安装" : "未安装").foregroundStyle(.secondary)
+                        }
+                    }
+                    Button("刷新安装状态", action: model.refreshTerminals)
+                        .accessibilityIdentifier("terminal.refresh")
+                }.padding(10)
+            }
+            if let application = model.menuConfiguration?.preferences.defaultTerminal,
+               !model.installedTerminals.contains(application) {
+                Text("默认终端 \(application.displayName) 不可用，请重新选择；不会自动改用其他软件。")
+                    .foregroundStyle(.red)
+            }
+            Text("Finder 菜单提供“打开终端于新标签页”和“打开终端于新窗口”两个二级入口，均使用默认终端。已有窗口时，新标签页在最近使用的窗口打开；没有窗口时，创建一个窗口。")
+                .foregroundStyle(.secondary)
+            Text("文件使用其父目录，文件夹使用自身；不会改变已有终端会话。")
                 .foregroundStyle(.secondary)
             Text("权限被拒绝或结果未确认时，可在“状态与授权”中查看说明并复制目录路径。")
                 .font(.callout).foregroundStyle(.secondary)
