@@ -56,6 +56,47 @@ final class S1Tests: XCTestCase {
         return request
     }
 
+    func testFolderCreationSkipsFilesLinksAndDirectoriesAndReplaysReceipt() throws {
+        let store = try SharedStore(root: temporary.appendingPathComponent("queue"))
+        let target = try directory("target")
+        let request = ActionRequest(action: .createFolder, context: .init(kind: .items, targetedURL: target, selectedURLs: [target]),
+                                    grant: DirectoryGrant(rootURL: temporary), configurationRevision: 1)
+        let base = "项目.v1"
+        let file = target.appendingPathComponent(base)
+        try Data([42]).write(to: file)
+        try FileManager.default.createSymbolicLink(at: target.appendingPathComponent(base + " 2"), withDestinationURL: file)
+        try FileManager.default.createDirectory(at: target.appendingPathComponent(base + " 3"), withIntermediateDirectories: false)
+        XCTAssertTrue(try store.claim(request))
+        let result = try FileCreationWorkflow.createFolder(named: base, in: target, root: temporary,
+                                                          requestID: request.id, recording: store) { _ in true }
+        let output = try XCTUnwrap(result.outputURL)
+        XCTAssertEqual(output.lastPathComponent, base + " 4")
+        XCTAssertEqual(try FileMetadataReader().kind(of: output), .directory)
+        XCTAssertTrue(try FileManager.default.contentsOfDirectory(atPath: output.path).isEmpty)
+        XCTAssertEqual(try Data(contentsOf: file), Data([42]))
+        let replay = try FileCreationWorkflow.createFolder(named: base, in: target, root: temporary,
+                                                          requestID: request.id, recording: store) { _ in
+            XCTFail("Duplicate folder request reached Finder"); return false
+        }
+        XCTAssertEqual(replay.outputURL, output)
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: target.path).count, 4)
+    }
+
+    func testFolderNameValidationProtectsSettingsAndCreation() throws {
+        let store = try SharedStore(root: temporary.appendingPathComponent("queue"))
+        let target = try directory("output")
+        var prefs = MenuPreferences()
+        prefs.defaultFolderName = "项目 👩‍💻"
+        let saved = try store.saveMenuPreferences(prefs)
+        for invalid in ["", "  ", ".", "..", "../outside", "a/b", "a:b", "a\0b", "a\nb", String(repeating: "目", count: 86)] {
+            prefs.defaultFolderName = invalid
+            XCTAssertThrowsError(try store.saveMenuPreferences(prefs))
+            XCTAssertThrowsError(try FileService.createFolder(named: invalid, in: target, root: temporary))
+        }
+        XCTAssertEqual(try store.menuConfiguration(), saved)
+        XCTAssertTrue(try FileManager.default.contentsOfDirectory(atPath: target.path).isEmpty)
+    }
+
     func testThreeFormatsHaveExactContentsAndIndependentDefaultNames() throws {
         let expected: [BuiltinFileType: Data] = [.txt: Data(), .markdown: Data("# 标题\n".utf8), .json: Data("{}\n".utf8)]
         for type in BuiltinFileType.allCases {
@@ -182,6 +223,7 @@ final class S1Tests: XCTestCase {
     func testAll64MenuCombinationsHaveExactlyTheExpectedActionsAndDepth() {
         for bits in 0..<64 {
             var preferences = MenuPreferences()
+            preferences.newFolderEnabled = false
             preferences.newFileEnabled = bits & 1 != 0
             preferences.txtEnabled = bits & 2 != 0
             preferences.markdownEnabled = bits & 4 != 0

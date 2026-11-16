@@ -5,10 +5,11 @@ import RightClickMoreCore
 private final class MenuCommand: NSObject {
     let action: ActionKind
     let creation: CreationSelection?
+    let terminal: TerminalSelection?
     let context: FinderContextSnapshot
     let configuration: ScopeConfiguration
-    init(action: ActionKind, context: FinderContextSnapshot, configuration: ScopeConfiguration, creation: CreationSelection?) {
-        self.action = action; self.context = context; self.configuration = configuration; self.creation = creation
+    init(action: ActionKind, context: FinderContextSnapshot, configuration: ScopeConfiguration, creation: CreationSelection?, terminal: TerminalSelection?) {
+        self.action = action; self.context = context; self.configuration = configuration; self.creation = creation; self.terminal = terminal
     }
 }
 
@@ -23,9 +24,19 @@ final class FinderSync: FIFinderSync {
     private var recordedConnection = false
     private var commands: [Int: MenuCommand] = [:]
     private var nextCommandTag = 1
+    private var installedTerminals = Set<TerminalApplication>()
+    private var inventoryTimer: Timer?
+
+    private func refreshTerminals() {
+        installedTerminals = Set(TerminalApplication.allCases.filter {
+            NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0.bundleIdentifier) != nil
+        })
+    }
 
     override init() {
         super.init()
+        refreshTerminals()
+        inventoryTimer = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in self?.refreshTerminals() }
         FIFinderSyncController.default().directoryURLs = []
         do {
             let store = try SharedStore.applicationGroup()
@@ -40,14 +51,16 @@ final class FinderSync: FIFinderSync {
 
     private func reloadConfiguration() {
         guard let shared else { return }
+        refreshTerminals()
         do {
             let next = try shared.configuration()
+            let root = try next.startupDiskRoot()
             let nextMenu = try shared.menuConfiguration()
             let changed = next != configuration || nextMenu != menuConfiguration
             if menuConfiguration == nil { lastProblem = nil }
             configuration = next
             menuConfiguration = nextMenu
-            FIFinderSyncController.default().directoryURLs = Set(next.grant.map { [$0.rootURL] } ?? [])
+            FIFinderSyncController.default().directoryURLs = [root]
             // Avoid watching a file that we continuously rewrite ourselves.
             if changed || !recordedConnection {
                 try shared.recordConnection(ExtensionConnection(instanceID: instanceID, configurationRevision: next.revision,
@@ -67,8 +80,7 @@ final class FinderSync: FIFinderSync {
         commands = commands.filter { Date().timeIntervalSince($0.value.context.capturedAt) <= Product.requestLifetime }
         // Frontmost application is not the owner of a context menu: Finder can be in the background.
         // Finder Sync exposes menu kinds, but no reliable public host-window identifier.
-        guard let grant = configuration.grant, let menuConfiguration,
-              let entry = MenuEntry.makeS2(configuration: menuConfiguration) else { return nil }
+        guard let grant = configuration.grant, let menuConfiguration else { return nil }
         let kind: MenuKind
         switch menuKind {
         case .contextualMenuForContainer: kind = .container
@@ -82,6 +94,11 @@ final class FinderSync: FIFinderSync {
               ContextResolver.contains(target, in: grant.rootURL),
               !ScopePolicy.isExcludedPath(target) else { return nil }
 
+        let node = try? FileMetadataReader().kind(of: target)
+        // The host can have file access that this sandboxed extension lacks.
+        let allowsTerminal = node != .symbolicLink && node != .alias
+        guard let entry = MenuEntry.makeS3(configuration: menuConfiguration, installedTerminals: installedTerminals,
+                                          allowsTerminal: allowsTerminal) else { return nil }
         let menu = NSMenu()
         menu.autoenablesItems = false
         menu.addItem(makeItem(entry, snapshot: snapshot))
@@ -91,7 +108,7 @@ final class FinderSync: FIFinderSync {
     private func makeItem(_ entry: MenuEntry, snapshot: FinderContextSnapshot) -> NSMenuItem {
         if entry.role == .separator { return .separator() }
         let item = NSMenuItem(title: entry.title, action: nil, keyEquivalent: "")
-        item.isEnabled = entry.role != .heading
+        item.isEnabled = entry.isEnabled && entry.role != .heading
         if let action = entry.action {
             item.target = self
             item.action = #selector(performAction(_:))
@@ -99,7 +116,7 @@ final class FinderSync: FIFinderSync {
             // and pass only the stable integer tag instead of relying on representedObject.
             item.tag = nextCommandTag
             nextCommandTag += 1
-            commands[item.tag] = MenuCommand(action: action, context: snapshot, configuration: configuration, creation: entry.creation)
+            commands[item.tag] = MenuCommand(action: action, context: snapshot, configuration: configuration, creation: entry.creation, terminal: entry.terminal)
         }
         if !entry.children.isEmpty {
             let submenu = NSMenu(title: entry.title)
@@ -120,7 +137,7 @@ final class FinderSync: FIFinderSync {
         guard let command = commands.removeValue(forKey: sender.tag),
               let grant = command.configuration.grant, let shared else { return }
         let request = ActionRequest(action: command.action, context: command.context,
-                                    grant: grant, configurationRevision: command.configuration.revision, creation: command.creation)
+                                    grant: grant, configurationRevision: command.configuration.revision, creation: command.creation, terminal: command.terminal)
         do {
             try shared.enqueue(request)
             waiting.insert(request.id)
@@ -135,22 +152,22 @@ final class FinderSync: FIFinderSync {
                 [weak self] _, error in
                 guard error != nil else { return }
                 DispatchQueue.main.async {
-                    self?.report(request.id, failure: AppFailure(.launchFailed, "未能唤起主应用，请手动打开 Right Click More 查看状态。"))
+                    self?.report(request.id, action: request.action, failure: AppFailure(.launchFailed, "未能唤起主应用，请手动打开 Right Click More 查看状态。"))
                 }
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + 10) { [weak self] in
                 guard let self, self.waiting.contains(request.id) else { return }
                 if (try? shared.result(request.id)) != nil { self.readResults(); return }
-                self.report(request.id, failure: AppFailure(.interrupted, "结果未确认，请打开主应用检查；不要重复执行。"))
+                self.report(request.id, action: request.action, failure: AppFailure(.interrupted, "结果未确认，请打开主应用检查；不要重复执行。"))
             }
         } catch {
-            report(request.id, failure: error as? AppFailure ?? AppFailure(.io, "无法提交请求，请打开主应用检查连接。"))
+            report(request.id, action: request.action, failure: error as? AppFailure ?? AppFailure(.io, "无法提交请求，请打开主应用检查连接。"))
         }
     }
 
-    private func report(_ id: UUID, failure: AppFailure) {
+    private func report(_ id: UUID, action: ActionKind, failure: AppFailure) {
         lastProblem = failure.message
-        try? shared?.saveNotice(TransportNotice(id: id, failure: failure))
+        try? shared?.saveNotice(TransportNotice(id: id, failure: failure, action: action))
     }
 
     private func readResults() {

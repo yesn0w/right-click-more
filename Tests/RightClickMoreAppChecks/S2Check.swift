@@ -14,21 +14,23 @@ import RightClickMoreCore
     static func main() throws {
         let app = NSApplication.shared
         app.setActivationPolicy(.accessory)
-        let sandbox = CommandLine.arguments.contains("--sandbox")
-        let fixture: URL
-        if sandbox {
+        let signedGroup = CommandLine.arguments.contains("--signed-group")
+        let fixture = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
+        if signedGroup {
             guard let group = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: Product.groupID) else {
-                fatalError("Sandbox cannot access the shared group")
+                fatalError("Missing signed App Group")
             }
-            fixture = group.appendingPathComponent("S2Checks/\(UUID().uuidString)", isDirectory: true)
-        } else { fixture = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true) }
+            let probe = group.appendingPathComponent("check-\(UUID())", isDirectory: true)
+            _ = try SharedStore(root: probe)
+            try FileManager.default.removeItem(at: probe)
+        }
         try FileManager.default.createDirectory(at: fixture, withIntermediateDirectories: true)
         let store = try SharedStore(root: fixture.appendingPathComponent("queue"))
         let files = fixture.appendingPathComponent("files", isDirectory: true)
         try FileManager.default.createDirectory(at: files, withIntermediateDirectories: true)
-        let grant = DirectoryGrant(rootURL: files)
-        try store.saveConfiguration(.init(revision: 4, grant: grant))
         let model = AppModel(store: store)
+        let scope = try store.configuration()
+        guard let grant = scope.grant else { fatalError("Startup scope missing") }
         let productionOpener = model.templateViewOpener
         let delegate = AppDelegate(model: model, showsInDock: false)
         app.delegate = delegate
@@ -85,15 +87,14 @@ import RightClickMoreCore
                 model.restoreDefaultMenuSettings()
                 require(model.menuConfiguration?.slot(for: .markdown).binding?.name == "新的周报", "Defaults removed template")
                 require(model.menuConfiguration?.preferences.templateTypes.isEmpty == true, "Defaults kept template selections")
-                require(try store.configuration().revision == 4, "Template management changed scope revision")
-                // A generic creation request must still pass through private bookmark validation.
+                require(try store.configuration().revision == scope.revision, "Template management changed scope revision")
                 let request = ActionRequest(action: .createFile, context: .init(kind: .container, targetedURL: files, selectedURLs: []),
-                                            grant: grant, configurationRevision: 4,
+                                            grant: grant, configurationRevision: scope.revision,
                                             creation: .init(mode: .blank, fileType: .markdown))
                 try store.enqueue(request)
                 model.handle(WakeURL.make(request.id))
                 try await waitFor { try store.result(request.id) != nil }
-                require(try store.result(request.id)?.failure?.code == .permission, "Generic creation bypassed bookmark validation")
+                require(try store.result(request.id)?.status == .succeeded, "Blank creation should succeed without a bookmark")
                 // Keep an uploaded and selected template in the visual fixture.
                 model.setCreationType(.markdown, mode: .template, enabled: true)
                 model.templateViewOpener = productionOpener
@@ -129,12 +130,12 @@ import RightClickMoreCore
                     }
                     model.templateViewOpener = productionOpener
                 }
-                let results: [String: Any] = ["sandbox": sandbox, "fixture": fixture.path,
+                let results: [String: Any] = ["signedGroup": signedGroup, "fixture": fixture.path,
                     "independentTypeChoices": true, "uploadPreservesSelection": true, "sourceDeletionSafe": true,
                     "renameSaveAndInvalidRollback": true, "viewUsesProtectedIndependentCopy": true,
                     "atomicViewOverwriteRejected": writeRejected, "openFailureReported": true, "viewCreationFailureNeverOpens": true,
                     "removeKeepsSelectionAndOpenCopy": true, "resetPreservesTemplate": true,
-                    "scopeRevisionPreserved": true, "genericRequestChecksPrivateBookmark": true,
+                    "scopeRevisionPreserved": true, "genericRequestUsesStartupScope": true,
                     "defaultApplications": defaults, "externalProgramsOpened": !officeViews.isEmpty, "officeViewURLs": officeViews]
                 try JSONSerialization.data(withJSONObject: results, options: [.prettyPrinted, .sortedKeys])
                     .write(to: fixture.appendingPathComponent("model-checks.json"))

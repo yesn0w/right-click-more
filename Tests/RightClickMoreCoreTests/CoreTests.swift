@@ -342,6 +342,33 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: files.path).count, 1)
     }
 
+    func testStartupScopeMigrationAndRequestInvalidation() throws {
+        let legacy = DirectoryGrant(rootURL: root)
+        let scopes: [DirectoryGrant?] = [nil, DirectoryGrant(rootURL: ScopePolicy.startupDisk), legacy]
+        for index in 0...3 {
+            let store = try SharedStore(root: temporary.appendingPathComponent("scope-\(index)"))
+            if index < scopes.count {
+                var json: [String: Any] = ["schemaVersion": 1, "revision": 8]
+                if let grant = scopes[index] {
+                    json["grant"] = ["id": grant.id.uuidString, "rootURL": grant.rootURL.absoluteString]
+                }
+                try JSONSerialization.data(withJSONObject: json).write(to: store.root.appendingPathComponent("scope.json"))
+                XCTAssertThrowsError(try store.configuration())
+            }
+            try store.prepareStartupDiskScope()
+            let current = try store.configuration()
+            XCTAssertEqual(try current.startupDiskRoot(), ScopePolicy.startupDisk)
+            XCTAssertEqual(current.revision, index < scopes.count ? 9 : 1)
+            try store.prepareStartupDiskScope()
+            XCTAssertEqual(try store.configuration(), current)
+            let original = ActionRequest(action: .copyFullPath, context: snapshot(root), grant: legacy, configurationRevision: 8)
+            var json = try JSONSerialization.jsonObject(with: JSONEncoder().encode(original)) as! [String: Any]
+            json["schemaVersion"] = 1
+            let old = try JSONDecoder().decode(ActionRequest.self, from: JSONSerialization.data(withJSONObject: json))
+            XCTAssertThrowsError(try old.validate(expectedID: old.id, configuration: current))
+        }
+    }
+
     func testConfigurationAtomicReplacementIsReadable() throws {
         let store = try SharedStore(root: temporary)
         XCTAssertNil(try store.configuration().grant)

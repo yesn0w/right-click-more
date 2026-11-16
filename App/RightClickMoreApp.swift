@@ -58,6 +58,7 @@ import RightClickMoreCore
     func applicationDidBecomeActive(_ notification: Notification) {
         guard !isTerminating else { return }
         model.refresh()
+        model.refreshTerminals()
     }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 

@@ -5,6 +5,7 @@ import RightClickMoreCore
 struct SettingsView: View {
     @ObservedObject var model: AppModel
     @Environment(\.displayScale) private var displayScale
+    @State private var folderNameDraft: String?
     @State private var renamingType: CreationFileType?
 
     private var selection: Binding<SettingsSection?> {
@@ -24,7 +25,7 @@ struct SettingsView: View {
                     .selectionDisabled(true)
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
-                ForEach([SettingsSection.newFile, .terminal, .copyPath]) { section in
+                ForEach([SettingsSection.newFile, .newFolder, .terminal, .copyPath]) { section in
                     navigationRow(section)
                 }
             }
@@ -38,6 +39,7 @@ struct SettingsView: View {
                     switch model.selectedSection {
                     case .statusAndPermissions: StatusPage(model: model)
                     case .newFile: newFilePage
+                    case .newFolder: newFolderPage
                     case .terminal: terminalPage
                     case .copyPath: copyPathPage
                     }
@@ -48,6 +50,7 @@ struct SettingsView: View {
             }
             .background(Color(nsColor: .windowBackgroundColor))
         }
+        .onChange(of: model.selectedSection) { folderNameDraft = nil }
         .navigationSplitViewStyle(.balanced)
         .frame(minWidth: 760, minHeight: 520)
     }
@@ -170,6 +173,38 @@ struct SettingsView: View {
         }
     }
 
+    private var newFolderPage: some View {
+        let savedName = model.menuConfiguration?.preferences.defaultFolderName ?? FolderName.defaultName
+        let name = Binding(get: { folderNameDraft ?? savedName }, set: { folderNameDraft = $0 })
+        return VStack(alignment: .leading, spacing: 20) {
+            pageHeader("新建文件夹", description: "右键空白处时在当前目录创建，右键文件夹时在其中创建，右键文件时在其所在目录创建。")
+            GroupBox {
+                switchRow("在 Finder 菜单中显示新建文件夹", keyPath: \.newFolderEnabled, identifier: "menu.newFolderEnabled")
+            }
+            GroupBox("默认文件夹名称") {
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack {
+                        TextField("默认文件夹名称", text: name)
+                            .textFieldStyle(.roundedBorder)
+                            .accessibilityIdentifier("folder.name")
+                            .onSubmit { saveFolderName() }
+                        Button("保存名称", action: saveFolderName)
+                            .disabled(name.wrappedValue == savedName)
+                            .accessibilityIdentifier("folder.save")
+                    }
+                    Text("遇到重名时，会在名称末尾添加空格和编号，从 2 开始。")
+                        .font(.caption).foregroundStyle(.secondary)
+                }.padding(10).disabled(settingsUnavailable)
+            }
+        }
+    }
+
+    private func saveFolderName() {
+        if let folderNameDraft, model.setDefaultFolderName(folderNameDraft) {
+            self.folderNameDraft = nil
+        }
+    }
+
     private var terminalPage: some View {
         VStack(alignment: .leading, spacing: 20) {
             pageHeader("打开终端", description: "直接从 Finder 进入目标目录的终端会话。")
@@ -178,21 +213,44 @@ struct SettingsView: View {
             }
             GroupBox {
                 HStack(spacing: 16) {
-                    Text("支持的应用")
+                    Text("默认终端")
                     Spacer(minLength: 16)
-                    Picker("支持的应用", selection: .constant("com.apple.Terminal")) {
-                        Text("系统 Terminal").tag("com.apple.Terminal")
+                    Picker("默认终端", selection: Binding(
+                        get: { model.menuConfiguration?.preferences.defaultTerminal ?? .terminal },
+                        set: { model.setDefaultTerminal($0) })) {
+                        ForEach(TerminalApplication.allCases) { application in
+                            Text(application.displayName + (model.installedTerminals.contains(application) ? "" : "（未安装）"))
+                                .tag(application).disabled(!model.installedTerminals.contains(application))
+                        }
                     }
-                    .pickerStyle(.menu)
-                    .labelsHidden()
-                    .frame(width: 180)
-                    .accessibilityLabel("支持的应用")
-                    .accessibilityIdentifier("terminal.application")
+                    .pickerStyle(.menu).labelsHidden().frame(width: 190)
+                    .disabled(settingsUnavailable)
+                    .accessibilityLabel("默认终端").accessibilityIdentifier("terminal.application")
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(10)
             }
-            Text("文件使用其父目录，文件夹使用自身。首次实际打开终端时，系统可能请求自动化授权。")
+            GroupBox("软件安装状态") {
+                VStack(alignment: .leading, spacing: 12) {
+                    ForEach(TerminalApplication.allCases) { application in
+                        HStack {
+                            Text(application.displayName)
+                            Spacer()
+                            Text(model.installedTerminals.contains(application) ? "已安装" : "未安装").foregroundStyle(.secondary)
+                        }
+                    }
+                    Button("刷新安装状态", action: model.refreshTerminals)
+                        .accessibilityIdentifier("terminal.refresh")
+                }.padding(10)
+            }
+            if let application = model.menuConfiguration?.preferences.defaultTerminal,
+               !model.installedTerminals.contains(application) {
+                Text("默认终端 \(application.displayName) 不可用，请重新选择；不会自动改用其他软件。")
+                    .foregroundStyle(.red)
+            }
+            Text("Finder 菜单提供“打开终端于新标签页”和“打开终端于新窗口”两个二级入口，均使用默认终端。已有窗口时，新标签页在最近使用的窗口打开；没有窗口时，创建一个窗口。")
+                .foregroundStyle(.secondary)
+            Text("文件使用其父目录，文件夹使用自身；不会改变已有终端会话。")
                 .foregroundStyle(.secondary)
             Text("权限被拒绝或结果未确认时，可在“状态与授权”中查看说明并复制目录路径。")
                 .font(.callout).foregroundStyle(.secondary)
@@ -224,11 +282,14 @@ struct SettingsView: View {
                 Text("全部功能已关闭，Finder 中将隐藏 Right Click More。")
                     .font(.callout).foregroundStyle(.secondary)
             }
-            Text("设置自动保存，下次打开 Finder 菜单生效。")
+            Text(model.selectedSection == .newFolder ? "更改名称后，按回车或点击“保存名称”。" : "设置自动保存，下次打开 Finder 菜单生效。")
                 .font(.caption).foregroundStyle(.secondary)
             HStack {
                 Spacer()
-                Button("恢复全部菜单默认设置", action: model.restoreDefaultMenuSettings)
+                Button("恢复全部菜单默认设置") {
+                    model.restoreDefaultMenuSettings()
+                    if model.menuSettingsError == nil { folderNameDraft = nil }
+                }
                     .disabled(!model.sharedReady).accessibilityIdentifier("menu.restoreDefaults")
             }.padding(.top, 12)
         }
@@ -296,16 +357,18 @@ private struct StatusPage: View {
                 Button("管理 Finder 扩展…", action: model.showExtensionSettings)
             }.frame(maxWidth: .infinity, alignment: .leading).padding(8)
         }
-        GroupBox("目录授权") {
-            VStack(alignment: .leading, spacing: 12) {
-                Text(model.directory.map { "已保存授权目录：\($0.path)" } ?? "尚未授权。默认授权范围为根目录 /。")
-                    .textSelection(.enabled)
+        GroupBox("完全磁盘访问权限") {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("普通本地目录可直接使用。需要访问受隐私保护的目录时，请在系统设置中查看或更改开关。")
+                Text("1. 打开“系统设置 → 隐私与安全性 → 完全磁盘访问权限”。")
+                Text("2. 开启 Right Click More。列表中找不到时，点击“+”添加当前应用。")
+                Text("3. 如果 macOS 提示重新打开应用，请按提示操作。")
                 HStack {
-                    Button("授权根目录 /…", action: model.authorizeRootDirectory).disabled(!model.sharedReady)
-                    Button("移除授权", action: model.revokeDirectory).disabled(model.directory == nil)
+                    Button("打开完全磁盘访问权限设置", action: model.openFullDiskAccessSettings)
+                    Button("在 Finder 中显示应用", action: model.showApplicationInFinder)
                 }
-                Text("授权记录会在实际操作时再次验证。仅支持内置磁盘普通本地目录；云盘、外接盘、SMB、最近使用、搜索结果、废纸篓及系统保护目录不在范围内。")
-                    .font(.caption).foregroundStyle(.secondary)
+                if let feedback = model.permissionFeedback { Text(feedback).font(.callout) }
+                if let error = model.configurationError { Text(error).foregroundStyle(.red) }
             }.frame(maxWidth: .infinity, alignment: .leading).padding(8)
         }
         if let error = model.menuSettingsError {
@@ -314,24 +377,39 @@ private struct StatusPage: View {
                 Button("恢复全部菜单默认设置", action: model.restoreDefaultMenuSettings).disabled(!model.sharedReady)
             }
         }
-        GroupBox("操作结果") {
+        GroupBox("最近操作") {
             VStack(alignment: .leading, spacing: 12) {
-                Text(model.message).textSelection(.enabled)
-                if model.recoveryDirectory != nil {
-                    Button("复制终端目录路径", action: model.copyRecoveryDirectory)
+                if let error = model.historyReadError { Text(error).foregroundStyle(.red) }
+                if model.recent.isEmpty && model.historyReadError == nil {
+                    Text("暂无操作记录").foregroundStyle(.secondary)
                 }
-                if let output = model.unrecordedOutput { recoveryButtons(output) }
-                ForEach(model.recent.prefix(5)) { result in
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(result.message).font(.callout)
-                        if let url = result.outputURL {
-                            if result.status == .unconfirmed {
-                                Text(url.path).font(.caption).textSelection(.enabled)
-                                Button("打开检查目录") { model.openRecoveryDirectory(url) }.controlSize(.small)
-                            } else { recoveryButtons(url) }
+                ForEach(model.recent) { operation in
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack {
+                            Text(operation.title).fontWeight(.medium)
+                            Spacer()
+                            Text(operation.date.formatted(date: .abbreviated, time: .standard))
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                        Text(operation.message).font(.callout).textSelection(.enabled)
+                        if case .receipt(let result) = operation {
+                            if result.failure?.code == .diskPrivacy {
+                                Button("打开完全磁盘访问权限设置", action: model.openFullDiskAccessSettings).controlSize(.small)
+                            }
+                            if let directory = result.terminalDirectory, result.status == .failed || result.status == .unconfirmed {
+                                Button("复制终端目录路径") { model.copyRecoveryDirectory(directory) }.controlSize(.small)
+                            }
+                            if let url = result.outputURL {
+                                if result.status == .unconfirmed {
+                                    Text(url.path).font(.caption).textSelection(.enabled)
+                                    Button("打开检查目录") { model.openRecoveryDirectory(url) }.controlSize(.small)
+                                } else { recoveryButtons(url, action: result.action) }
+                            }
                         }
                     }
+                    Divider()
                 }
+                if let feedback = model.historyFeedback { Text(feedback).font(.callout) }
                 HStack {
                     Button("刷新状态", action: model.refresh)
                     Button("清理已确认记录", action: model.clearConfirmedRecords)
@@ -342,11 +420,11 @@ private struct StatusPage: View {
             .font(.caption).foregroundStyle(.secondary)
     }
 
-    private func recoveryButtons(_ url: URL) -> some View {
+    private func recoveryButtons(_ url: URL, action: ActionKind) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(url.path).font(.caption).textSelection(.enabled)
             HStack {
-                Button("定位文件") { model.reveal(url) }
+                Button(action == .createFolder ? "定位文件夹" : "定位文件") { model.reveal(url) }
                 Button("打开所在目录") { model.openContainingDirectory(of: url) }
             }.controlSize(.small)
         }

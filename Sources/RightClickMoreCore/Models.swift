@@ -2,24 +2,25 @@ import Foundation
 
 public enum Product {
     public static let name = "Right Click More"
-    public static let version = "0.2.0"
+    public static let version = "0.3.0"
     public static let bundleID = "com.yesn0w.rightclickmore"
     public static let extensionID = "com.yesn0w.rightclickmore.finder"
     public static let groupID = "K6927C9BS8.com.yesn0w.rightclickmore"
-    public static let protocolVersion = 1
+    public static let protocolVersion = 2
     public static let requestLifetime: TimeInterval = 300
 }
 
 public enum ActionKind: String, Codable, CaseIterable {
     case createMarkdown, copyFullPath, openTerminal
-    case createTXT, createJSON, createFile
+    case createTXT, createJSON, createFile, createFolder
+    case openTerminalApplication
 
     public var fileType: BuiltinFileType? {
         switch self {
         case .createTXT: return .txt
         case .createMarkdown: return .markdown
         case .createJSON: return .json
-        case .copyFullPath, .openTerminal, .createFile: return nil
+        case .copyFullPath, .openTerminal, .createFile, .createFolder, .openTerminalApplication: return nil
         }
     }
 }
@@ -89,6 +90,13 @@ public struct DirectoryGrant: Codable, Equatable {
 }
 
 public struct ScopeConfiguration: Codable, Equatable {
+    public func startupDiskRoot() throws -> URL {
+        guard schemaVersion == Product.protocolVersion, grant?.rootURL == ScopePolicy.startupDisk else {
+            throw AppFailure(.invalidRequest, "启动磁盘范围尚未就绪，请打开主应用后重试。")
+        }
+        return ScopePolicy.startupDisk
+    }
+
     public let schemaVersion: Int
     public let revision: Int
     public let grant: DirectoryGrant?
@@ -108,10 +116,11 @@ public struct ActionRequest: Codable {
     public let configurationRevision: Int
     public let createdAt: Date
     public let creation: CreationSelection?
+    public let terminal: TerminalSelection?
 
     public init(id: UUID = UUID(), action: ActionKind, context: FinderContextSnapshot,
                 grant: DirectoryGrant, configurationRevision: Int, createdAt: Date = Date(),
-                creation: CreationSelection? = nil) {
+                creation: CreationSelection? = nil, terminal: TerminalSelection? = nil) {
         schemaVersion = Product.protocolVersion
         self.id = id
         self.action = action
@@ -120,6 +129,7 @@ public struct ActionRequest: Codable {
         self.configurationRevision = configurationRevision
         self.createdAt = createdAt
         self.creation = creation
+        self.terminal = terminal
     }
 
     public func validate(expectedID: UUID, configuration: ScopeConfiguration, now: Date = Date()) throws {
@@ -135,7 +145,7 @@ public struct ActionRequest: Codable {
         guard configuration.schemaVersion == Product.protocolVersion,
               configuration.grant?.id == grantID,
               configuration.revision == configurationRevision else {
-            throw AppFailure(.permission, "目录授权已改变，请重新打开菜单或重新选择目录。")
+            throw AppFailure(.permission, "Finder 操作范围已更新，请重新打开右键菜单。")
         }
     }
 }
@@ -145,9 +155,11 @@ public enum OperationStatus: String, Codable {
 }
 
 public enum FailureCode: String, Codable {
+    case diskPrivacy
     case invalidRequest, expiredRequest, permission, outsideScope, unsupportedContext
     case missingTarget, io, interrupted, launchFailed, automationDenied, terminalFailed
     case featureDisabled, menuConfiguration, templateInvalid, templateChanged, templateView
+    case terminalChanged
 }
 
 public struct AppFailure: Error, LocalizedError, Codable {
@@ -168,13 +180,22 @@ public struct ActionResult: Codable, Identifiable {
     public let message: String
     public let completedAt: Date
     public let revealStatus: RevealStatus?
+    public let terminal: TerminalSelection?
+    public let terminalDirectory: URL?
+    public let hiddenFromHistory: Bool?
+
+    public var needsVerification: Bool {
+        status == .unconfirmed || status == .executing || status == .pending || revealStatus == .pending
+    }
 
     public init(id: UUID, action: ActionKind, status: OperationStatus, outputURL: URL? = nil,
                 failure: AppFailure? = nil, message: String, completedAt: Date = Date(),
-                revealStatus: RevealStatus? = nil) {
+                revealStatus: RevealStatus? = nil, terminal: TerminalSelection? = nil,
+                terminalDirectory: URL? = nil, hiddenFromHistory: Bool? = nil) {
         self.id = id; self.action = action; self.status = status; self.outputURL = outputURL
         self.failure = failure; self.message = message; self.completedAt = completedAt
-        self.revealStatus = revealStatus
+        self.revealStatus = revealStatus; self.terminal = terminal
+        self.terminalDirectory = terminalDirectory; self.hiddenFromHistory = hiddenFromHistory
     }
 }
 
@@ -183,6 +204,8 @@ public struct ExecutionClaim: Codable {
     public let action: ActionKind
     public let startedAt: Date
     public var proposedOutputURL: URL?
+    public var terminal: TerminalSelection?
+    public var terminalDirectory: URL?
 }
 
 public struct ExtensionConnection: Codable {
@@ -220,10 +243,14 @@ public struct MenuEntry: Equatable {
     public let children: [MenuEntry]
     public let role: Role
     public let creation: CreationSelection?
+    public let terminal: TerminalSelection?
+    public let isEnabled: Bool
     public init(_ title: String, action: ActionKind? = nil, children: [MenuEntry] = [],
-                role: Role = .normal, creation: CreationSelection? = nil) {
+                role: Role = .normal, creation: CreationSelection? = nil,
+                terminal: TerminalSelection? = nil, isEnabled: Bool = true) {
         self.title = title; self.action = action; self.children = children
         self.role = role; self.creation = creation
+        self.terminal = terminal; self.isEnabled = isEnabled
     }
 
     public static let s0 = MenuEntry(Product.name, children: [

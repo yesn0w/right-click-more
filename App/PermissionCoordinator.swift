@@ -1,74 +1,31 @@
-import Foundation
 import AppKit
 import RightClickMoreCore
 
-struct SavedGrant: Codable {
-    let grant: DirectoryGrant
-    let revision: Int
-    let bookmark: Data
-}
-
-final class PermissionCoordinator {
-    private let file: URL
-    private let shared: SharedStore
-
-    init(shared: SharedStore, bookmarkFile: URL? = nil) throws {
-        self.shared = shared
-        if let bookmarkFile {
-            file = bookmarkFile
-        } else {
-            let support = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
-                                                      appropriateFor: nil, create: true)
-            file = support.appendingPathComponent("RightClickMore/grant.json")
-        }
-    }
-
-    func authorize(_ selectedURL: URL) throws {
-        let accessing = selectedURL.startAccessingSecurityScopedResource()
-        defer { if accessing { selectedURL.stopAccessingSecurityScopedResource() } }
-        try ScopePolicy.validateRoot(selectedURL)
-        let configuration = try shared.configuration()
-        let grant = DirectoryGrant(rootURL: selectedURL)
-        let bookmark = try selectedURL.bookmarkData(options: .withSecurityScope, includingResourceValuesForKeys: nil,
-                                                   relativeTo: nil)
-        let record = SavedGrant(grant: grant, revision: configuration.revision + 1, bookmark: bookmark)
-        let previous = try? Data(contentsOf: file)
-        try AtomicFile.save(record, at: file)
+@MainActor enum PermissionCoordinator {
+    static func openFullDiskAccessSettings() async throws {
+        let workspace = NSWorkspace.shared
+        let pane = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles")!
         do {
-            try shared.saveConfiguration(ScopeConfiguration(revision: record.revision, grant: grant))
+            let _: NSRunningApplication = try await workspace.open(pane, configuration: .init())
         } catch {
-            if let previous { try? AtomicFile.write(previous, at: file) }
-            else { try? FileManager.default.removeItem(at: file) }
-            throw error
+            guard let settings = workspace.urlForApplication(withBundleIdentifier: "com.apple.systempreferences") else {
+                throw error
+            }
+            let _: NSRunningApplication = try await workspace.openApplication(at: settings, configuration: .init())
         }
     }
 
-    func revoke() throws {
-        let configuration = try shared.configuration()
-        try shared.saveConfiguration(ScopeConfiguration(revision: configuration.revision + 1, grant: nil))
-        try? FileManager.default.removeItem(at: file)
-    }
-
-    func withAccess<T>(configuration: ScopeConfiguration, _ body: (URL) throws -> T) throws -> T {
-        guard let expected = configuration.grant,
-              let record = try? AtomicFile.decode(SavedGrant.self, at: file),
-              record.grant.id == expected.id, record.revision == configuration.revision else {
-            throw AppFailure(.permission, "尚未授权，或授权记录失效。请在主应用重新授权根目录 /。")
+    static func fileAccessFailure(_ error: NSError) -> AppFailure? {
+        if let underlying = error.userInfo[NSUnderlyingErrorKey] as? NSError,
+           let failure = fileAccessFailure(underlying) { return failure }
+        guard error.domain == NSPOSIXErrorDomain else { return nil }
+        switch error.code {
+        case Int(EPERM): return AppFailure(.diskPrivacy, "系统限制了此操作。可在系统设置中检查完全磁盘访问权限。")
+        case Int(EACCES): return AppFailure(.permission, "当前用户对目标没有所需的读写权限。")
+        case Int(EROFS): return AppFailure(.io, "目标位于只读磁盘，无法写入。")
+        case Int(ENOSPC): return AppFailure(.io, "磁盘空间不足，请释放空间后重试。")
+        case Int(ENOENT): return AppFailure(.missingTarget, "目标已删除或移动，请重新打开 Finder 菜单。")
+        default: return nil
         }
-        var stale = false
-        let root: URL
-        do {
-            root = try URL(resolvingBookmarkData: record.bookmark,
-                           options: [.withSecurityScope, .withoutUI], relativeTo: nil, bookmarkDataIsStale: &stale)
-        } catch {
-            throw AppFailure(.permission, "目录授权无法恢复，请重新选择目录。")
-        }
-        guard !stale, root.standardizedFileURL == expected.rootURL.standardizedFileURL,
-              root.startAccessingSecurityScopedResource() else {
-            throw AppFailure(.permission, "目录授权已失效或目录已移动，请重新选择。")
-        }
-        defer { root.stopAccessingSecurityScopedResource() }
-        try ScopePolicy.validateRoot(root)
-        return try body(root)
     }
 }
