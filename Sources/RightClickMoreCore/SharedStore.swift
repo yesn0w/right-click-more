@@ -37,6 +37,7 @@ public enum RecentOperation: Identifiable {
         case .copyFullPath: return "复制完整路径"
         case .openTerminal, .openTerminalApplication: return "打开终端"
         case .createMarkdown, .createTXT, .createJSON, .createFile: return "创建文件"
+        case .createFolder: return "新建文件夹"
         case nil: return "Finder 操作"
         }
     }
@@ -160,6 +161,7 @@ public final class SharedStore: CreationRecording {
                 ?? (try? AtomicFile.decode(MenuConfiguration.self, at: root.appendingPathComponent("menu.previous.json")))
                 ?? MenuConfiguration())
             : try menuConfiguration()
+        try FolderName.validate(preferences.defaultFolderName)
         guard previous.revision < Int.max || restoringDefaults else {
             throw AppFailure(.menuConfiguration, "菜单配置版本已达上限，请恢复配置后重试。")
         }

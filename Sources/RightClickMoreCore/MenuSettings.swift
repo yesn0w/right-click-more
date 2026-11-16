@@ -1,6 +1,8 @@
 import Foundation
 
 public struct MenuPreferences: Codable, Equatable {
+    public var newFolderEnabled = true
+    public var defaultFolderName = FolderName.defaultName
     public var newFileEnabled = true
     public var txtEnabled = true
     public var markdownEnabled = true
@@ -14,11 +16,15 @@ public struct MenuPreferences: Codable, Equatable {
     public init() {}
     private enum CodingKeys: String, CodingKey {
         case newFileEnabled, txtEnabled, markdownEnabled, jsonEnabled, terminalEnabled, copyFullPathEnabled
+        case newFolderEnabled, defaultFolderName
         case officeBlankTypes, templateTypes
         case defaultTerminal
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
+        newFolderEnabled = try c.decodeIfPresent(Bool.self, forKey: .newFolderEnabled) ?? true
+        defaultFolderName = try c.decodeIfPresent(String.self, forKey: .defaultFolderName) ?? FolderName.defaultName
+        try FolderName.validate(defaultFolderName)
         newFileEnabled = try c.decode(Bool.self, forKey: .newFileEnabled)
         txtEnabled = try c.decode(Bool.self, forKey: .txtEnabled)
         markdownEnabled = try c.decode(Bool.self, forKey: .markdownEnabled)
@@ -34,6 +40,7 @@ public struct MenuPreferences: Codable, Equatable {
     }
     public func isEnabled(_ action: ActionKind) -> Bool {
         switch action {
+        case .createFolder: return newFolderEnabled
         case .createTXT: return newFileEnabled && txtEnabled
         case .createMarkdown: return newFileEnabled && markdownEnabled
         case .createJSON: return newFileEnabled && jsonEnabled
@@ -72,7 +79,7 @@ public struct MenuPreferences: Codable, Equatable {
 }
 
 public struct MenuConfiguration: Codable, Equatable {
-    public static let currentSchemaVersion = 3
+    public static let currentSchemaVersion = 4
     public let schemaVersion: Int
     public let revision: Int
     public let preferences: MenuPreferences
@@ -84,7 +91,7 @@ public struct MenuConfiguration: Codable, Equatable {
         self.templates = templates ?? CreationFileType.allCases.map { TemplateSlot(fileType: $0) }
     }
     private enum CodingKeys: String, CodingKey { case schemaVersion, revision, preferences, templates }
-    private enum RequiredPreferenceKeys: String, CodingKey { case officeBlankTypes, templateTypes, defaultTerminal }
+    private enum RequiredPreferenceKeys: String, CodingKey { case officeBlankTypes, templateTypes, defaultTerminal, newFolderEnabled, defaultFolderName }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         schemaVersion = try c.decode(Int.self, forKey: .schemaVersion)
@@ -98,6 +105,10 @@ public struct MenuConfiguration: Codable, Equatable {
             if schemaVersion >= 3 {
                 // A null/invalid value in a new snapshot is corruption, never a reset to Terminal.
                 _ = try fields.decode(TerminalApplication.self, forKey: .defaultTerminal)
+            }
+            if schemaVersion >= 4 {
+                _ = try fields.decode(Bool.self, forKey: .newFolderEnabled)
+                _ = try fields.decode(String.self, forKey: .defaultFolderName)
             }
         }
         if schemaVersion == 1 {

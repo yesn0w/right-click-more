@@ -5,6 +5,7 @@ import RightClickMoreCore
 struct SettingsView: View {
     @ObservedObject var model: AppModel
     @Environment(\.displayScale) private var displayScale
+    @State private var folderNameDraft: String?
     @State private var renamingType: CreationFileType?
 
     private var selection: Binding<SettingsSection?> {
@@ -24,7 +25,7 @@ struct SettingsView: View {
                     .selectionDisabled(true)
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
-                ForEach([SettingsSection.newFile, .terminal, .copyPath]) { section in
+                ForEach([SettingsSection.newFile, .newFolder, .terminal, .copyPath]) { section in
                     navigationRow(section)
                 }
             }
@@ -38,6 +39,7 @@ struct SettingsView: View {
                     switch model.selectedSection {
                     case .statusAndPermissions: StatusPage(model: model)
                     case .newFile: newFilePage
+                    case .newFolder: newFolderPage
                     case .terminal: terminalPage
                     case .copyPath: copyPathPage
                     }
@@ -48,6 +50,7 @@ struct SettingsView: View {
             }
             .background(Color(nsColor: .windowBackgroundColor))
         }
+        .onChange(of: model.selectedSection) { folderNameDraft = nil }
         .navigationSplitViewStyle(.balanced)
         .frame(minWidth: 760, minHeight: 520)
     }
@@ -170,6 +173,38 @@ struct SettingsView: View {
         }
     }
 
+    private var newFolderPage: some View {
+        let savedName = model.menuConfiguration?.preferences.defaultFolderName ?? FolderName.defaultName
+        let name = Binding(get: { folderNameDraft ?? savedName }, set: { folderNameDraft = $0 })
+        return VStack(alignment: .leading, spacing: 20) {
+            pageHeader("新建文件夹", description: "右键空白处时在当前目录创建，右键文件夹时在其中创建，右键文件时在其所在目录创建。")
+            GroupBox {
+                switchRow("在 Finder 菜单中显示新建文件夹", keyPath: \.newFolderEnabled, identifier: "menu.newFolderEnabled")
+            }
+            GroupBox("默认文件夹名称") {
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack {
+                        TextField("默认文件夹名称", text: name)
+                            .textFieldStyle(.roundedBorder)
+                            .accessibilityIdentifier("folder.name")
+                            .onSubmit { saveFolderName() }
+                        Button("保存名称", action: saveFolderName)
+                            .disabled(name.wrappedValue == savedName)
+                            .accessibilityIdentifier("folder.save")
+                    }
+                    Text("遇到重名时，会在名称末尾添加空格和编号，从 2 开始。")
+                        .font(.caption).foregroundStyle(.secondary)
+                }.padding(10).disabled(settingsUnavailable)
+            }
+        }
+    }
+
+    private func saveFolderName() {
+        if let folderNameDraft, model.setDefaultFolderName(folderNameDraft) {
+            self.folderNameDraft = nil
+        }
+    }
+
     private var terminalPage: some View {
         VStack(alignment: .leading, spacing: 20) {
             pageHeader("打开终端", description: "直接从 Finder 进入目标目录的终端会话。")
@@ -247,11 +282,14 @@ struct SettingsView: View {
                 Text("全部功能已关闭，Finder 中将隐藏 Right Click More。")
                     .font(.callout).foregroundStyle(.secondary)
             }
-            Text("设置自动保存，下次打开 Finder 菜单生效。")
+            Text(model.selectedSection == .newFolder ? "更改名称后，按回车或点击“保存名称”。" : "设置自动保存，下次打开 Finder 菜单生效。")
                 .font(.caption).foregroundStyle(.secondary)
             HStack {
                 Spacer()
-                Button("恢复全部菜单默认设置", action: model.restoreDefaultMenuSettings)
+                Button("恢复全部菜单默认设置") {
+                    model.restoreDefaultMenuSettings()
+                    if model.menuSettingsError == nil { folderNameDraft = nil }
+                }
                     .disabled(!model.sharedReady).accessibilityIdentifier("menu.restoreDefaults")
             }.padding(.top, 12)
         }
@@ -386,7 +424,7 @@ private struct StatusPage: View {
         VStack(alignment: .leading, spacing: 6) {
             Text(url.path).font(.caption).textSelection(.enabled)
             HStack {
-                Button("定位文件") { model.reveal(url) }
+                Button(action == .createFolder ? "定位文件夹" : "定位文件") { model.reveal(url) }
                 Button("打开所在目录") { model.openContainingDirectory(of: url) }
             }.controlSize(.small)
         }

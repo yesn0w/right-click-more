@@ -12,7 +12,7 @@ public enum Product {
 
 public enum ActionKind: String, Codable, CaseIterable {
     case createMarkdown, copyFullPath, openTerminal
-    case createTXT, createJSON, createFile
+    case createTXT, createJSON, createFile, createFolder
     case openTerminalApplication
 
     public var fileType: BuiltinFileType? {
@@ -20,7 +20,7 @@ public enum ActionKind: String, Codable, CaseIterable {
         case .createTXT: return .txt
         case .createMarkdown: return .markdown
         case .createJSON: return .json
-        case .copyFullPath, .openTerminal, .createFile, .openTerminalApplication: return nil
+        case .copyFullPath, .openTerminal, .createFile, .createFolder, .openTerminalApplication: return nil
         }
     }
 }

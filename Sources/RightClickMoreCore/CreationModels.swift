@@ -61,6 +61,22 @@ public struct CreationPayload: Sendable {
     public init(fileName: String, data: Data) { self.fileName = fileName; self.data = data }
 }
 
+public enum FolderName {
+    public static let defaultName = "未命名文件夹"
+
+    public static func validate(_ name: String) throws {
+        let forbidden = CharacterSet.newlines.union(CharacterSet(charactersIn: "/:"))
+        guard !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+              name != ".", name != "..", name.rangeOfCharacter(from: forbidden) == nil,
+              !name.unicodeScalars.contains(where: { $0.properties.generalCategory == .control }) else {
+            throw AppFailure(.menuConfiguration, "请输入有效的文件夹名称，不能使用 /、冒号、换行或控制字符。")
+        }
+        guard name.utf8.count <= 255 else {
+            throw AppFailure(.menuConfiguration, "文件夹名称过长，请缩短后保存。")
+        }
+    }
+}
+
 public enum TemplateName {
     public static func validate(_ name: String) throws {
         guard !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
@@ -129,6 +145,7 @@ extension MenuEntry {
         }
         var children: [MenuEntry] = []
         if !creationItems.isEmpty { children.append(MenuEntry("创建文件", children: creationItems)) }
+        if preferences.newFolderEnabled { children.append(MenuEntry("新建文件夹", action: .createFolder)) }
         if preferences.terminalEnabled { children.append(MenuEntry("在此打开终端", action: .openTerminal)) }
         if preferences.copyFullPathEnabled { children.append(MenuEntry("复制完整路径", action: .copyFullPath)) }
         return children.isEmpty ? nil : MenuEntry(Product.name, children: children)

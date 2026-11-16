@@ -18,6 +18,31 @@ public enum FileService {
     public static func create(_ payload: CreationPayload, in directory: URL, root: URL, requestID: UUID,
                               beforeCommit: (URL) throws -> Void = { _ in }) throws -> URL {
         try TemplateName.validate(payload.fileName)
+        return try withDirectory(in: root, at: directory) { directoryFD in
+            try writeFile(payload, in: directory, descriptor: directoryFD, requestID: requestID, beforeCommit: beforeCommit)
+        }
+    }
+
+    public static func createFolder(named name: String, in directory: URL, root: URL,
+                                    beforeCommit: (URL) throws -> Void = { _ in }) throws -> URL {
+        try FolderName.validate(name)
+        return try withDirectory(in: root, at: directory) { directoryFD in
+            var stem = name
+            for number in 1...100_000 {
+                let suffix = number == 1 ? "" : " \(number)"
+                while stem.utf8.count + suffix.utf8.count > 255 { stem.removeLast() }
+                let candidate = stem + suffix
+                let destination = directory.appendingPathComponent(candidate, isDirectory: true)
+                try beforeCommit(destination)
+                if mkdirat(directoryFD, candidate, 0o777) == 0 { return destination }
+                if errno != EEXIST { throw AtomicFile.posixFailure() }
+            }
+            throw AppFailure(.io, "同名文件夹过多，请整理目录后重试。")
+        }
+    }
+
+    private static func withDirectory(in root: URL, at directory: URL,
+                                      perform: (Int32) throws -> URL) throws -> URL {
         guard ContextResolver.contains(directory, in: root) else {
             throw AppFailure(.outsideScope, "创建目录超出当前操作范围。")
         }
@@ -36,6 +61,11 @@ public enum FileService {
             directoryFD = next
         }
 
+        return try perform(directoryFD)
+    }
+
+    private static func writeFile(_ payload: CreationPayload, in directory: URL, descriptor directoryFD: Int32,
+                                  requestID: UUID, beforeCommit: (URL) throws -> Void) throws -> URL {
         let stagingName = ".rightclickmore-\(requestID.uuidString).tmp"
         let stagingFD = openat(directoryFD, stagingName, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0o644)
         guard stagingFD >= 0 else { throw AtomicFile.posixFailure() }

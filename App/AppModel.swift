@@ -5,12 +5,13 @@ import RightClickMoreCore
 import UniformTypeIdentifiers
 
 enum SettingsSection: String, CaseIterable, Identifiable {
-    case statusAndPermissions, newFile, terminal, copyPath
+    case statusAndPermissions, newFile, newFolder, terminal, copyPath
     var id: Self { self }
     var title: String {
         switch self {
         case .statusAndPermissions: return "状态与授权"
         case .newFile: return "创建文件"
+        case .newFolder: return "新建文件夹"
         case .terminal: return "打开终端"
         case .copyPath: return "复制路径"
         }
@@ -19,6 +20,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         switch self {
         case .statusAndPermissions: return "checkmark.shield"
         case .newFile: return "doc.badge.plus"
+        case .newFolder: return "folder.badge.plus"
         case .terminal: return "terminal"
         case .copyPath: return "link"
         }
@@ -143,6 +145,20 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         } catch {
             // Keep the last committed values published; SwiftUI bindings therefore roll back.
             menuSettingsError = "设置未保存，请重试。"
+        }
+    }
+
+    func setDefaultFolderName(_ name: String) -> Bool {
+        guard let shared else { return false }
+        do {
+            var preferences = try shared.menuConfiguration().preferences
+            preferences.defaultFolderName = name
+            menuConfiguration = try shared.saveMenuPreferences(preferences)
+            menuSettingsError = nil
+            return true
+        } catch {
+            menuSettingsError = (error as? AppFailure)?.message ?? "文件夹名称未保存，请重试。"
+            return false
         }
     }
 
@@ -351,6 +367,9 @@ enum SettingsSection: String, CaseIterable, Identifiable {
             case .createTXT, .createMarkdown, .createJSON:
                 result = try FileCreationWorkflow.run(incoming.action.fileType!, in: target, root: root,
                     requestID: id, recording: shared, reveal: FinderPresenter.select)
+            case .createFolder:
+                result = try FileCreationWorkflow.createFolder(named: currentMenu.preferences.defaultFolderName,
+                    in: target, root: root, requestID: id, recording: shared, reveal: FinderPresenter.select)
             case .createFile:
                 guard let payload = creationPayload else { throw AppFailure(.invalidRequest, "缺少创建文件参数。") }
                 result = try FileCreationWorkflow.run(payload, in: target, root: root, requestID: id,
@@ -379,7 +398,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         } catch let failure as CreationReceiptFailure {
             if let request {
                 unsavedResults[id] = ActionResult(id: id, action: request.action, status: .succeeded,
-                    outputURL: failure.outputURL, message: "文件已创建，但回执未保存。请检查输出文件。", revealStatus: .pending)
+                    outputURL: failure.outputURL, message: request.action == .createFolder ? "文件夹已创建，但回执未保存。" : "文件已创建，但回执未保存。请检查输出文件。", revealStatus: .pending)
             }
             refresh()
             showWindow?()

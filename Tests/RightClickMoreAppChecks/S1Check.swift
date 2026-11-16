@@ -42,6 +42,7 @@ import RightClickMoreCore
                 require(model.menuConfiguration?.preferences == MenuPreferences(), "Restore defaults failed")
                 var disabled = MenuPreferences()
                 disabled.newFileEnabled = false
+                disabled.newFolderEnabled = false
                 disabled.terminalEnabled = false
                 disabled.copyFullPathEnabled = false
                 try store.saveMenuPreferences(disabled)
@@ -61,6 +62,21 @@ import RightClickMoreCore
                 require(NSPasteboard.general.changeCount == clipboardBefore, "Disabled actions changed clipboard")
                 require(try FileManager.default.contentsOfDirectory(atPath: files.path).isEmpty, "Disabled actions created files")
                 model.restoreDefaultMenuSettings()
+                require(model.setDefaultFolderName("项目资料"), "Folder name was not saved")
+                require(!model.setDefaultFolderName("../invalid"), "Invalid folder name was accepted")
+                for expected in ["项目资料", "项目资料 2"] {
+                    let folderRequest = ActionRequest(action: .createFolder,
+                        context: .init(kind: .container, targetedURL: files, selectedURLs: []),
+                        grant: grant, configurationRevision: scope.revision)
+                    try store.enqueue(folderRequest)
+                    model.handle(WakeURL.make(folderRequest.id))
+                    try await waitFor { try store.result(folderRequest.id) != nil }
+                    let result = try store.result(folderRequest.id)
+                    require(result?.status == .succeeded && result?.outputURL?.lastPathComponent == expected,
+                            "Host failed to create the expected folder")
+                    require(try FileMetadataReader().kind(of: files.appendingPathComponent(expected)) == .directory,
+                            "Output was not a directory")
+                }
                 model.setMenuPreference(\.terminalEnabled, to: false)
                 let request = ActionRequest(action: .createJSON, context: .init(kind: .container, targetedURL: files, selectedURLs: []),
                                             grant: grant, configurationRevision: scope.revision)

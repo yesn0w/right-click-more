@@ -83,6 +83,37 @@ final class S3Tests: XCTestCase {
         }
     }
 
+    func testLegacyMenuGainsIndependentFolderActionAndPersistsName() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = try SharedStore(root: root)
+        var prefs = MenuPreferences()
+        prefs.newFileEnabled = false
+        prefs.defaultTerminal = .iTerm2
+        let snapshot = MenuConfiguration(revision: 5, preferences: prefs)
+        var legacy = try JSONSerialization.jsonObject(with: JSONEncoder().encode(snapshot)) as! [String: Any]
+        legacy["schemaVersion"] = 3
+        var fields = legacy["preferences"] as! [String: Any]
+        fields.removeValue(forKey: "newFolderEnabled")
+        fields.removeValue(forKey: "defaultFolderName")
+        legacy["preferences"] = fields
+        try JSONSerialization.data(withJSONObject: legacy).write(to: root.appendingPathComponent("menu.json"))
+        try store.prepareMenuConfiguration()
+        XCTAssertEqual(try store.menuConfiguration().preferences, prefs)
+        XCTAssertEqual(prefs.defaultFolderName, "未命名文件夹")
+        let folderRequest = request(nil, action: .createFolder)
+        let menu = MenuEntry.makeS3(configuration: try store.menuConfiguration(), installedTerminals: [])
+        XCTAssertTrue(menu?.children.contains { $0.action == .createFolder && $0.isEnabled } == true)
+        try store.menuConfiguration().validate(folderRequest)
+        prefs.defaultFolderName = "项目资料"
+        prefs.newFolderEnabled = false
+        try store.saveMenuPreferences(prefs)
+        let reopened = try SharedStore(root: root).menuConfiguration()
+        XCTAssertEqual(reopened.preferences, prefs)
+        XCTAssertFalse(MenuEntry.makeS3(configuration: reopened, installedTerminals: [])!.children.contains { $0.action == .createFolder })
+        XCTAssertThrowsError(try reopened.validate(folderRequest))
+    }
+
     func testSchemaTwoMigrationPreservesTemplateAndPreferencesAndBacksUpOriginal() throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("S3-migrate-\(UUID())")
         defer { try? FileManager.default.removeItem(at: root) }

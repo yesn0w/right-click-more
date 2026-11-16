@@ -41,6 +41,7 @@ final class S2Tests: XCTestCase {
         for blankBits in 0..<64 {
             for templateBits in 0..<64 {
                 var p = MenuPreferences()
+                p.newFolderEnabled = false
                 p.terminalEnabled = false; p.copyFullPathEnabled = false
                 for (i, type) in CreationFileType.allCases.enumerated() {
                     p.setEnabled(blankBits & (1 << i) != 0, mode: .blank, type: type)
