@@ -126,6 +126,74 @@ final class S3Tests: XCTestCase {
         XCTAssertTrue(try store.claim(value)); XCTAssertFalse(try store.claim(value))
     }
 
+    func testRecentOperationsMergeBeforeLimitingAndClearWithoutReplaying() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = try SharedStore(root: root)
+        XCTAssertTrue(try store.recentOperations().isEmpty)
+        let now = Date()
+        for index in 0..<6 {
+            try store.finish(.init(id: UUID(), action: .copyFullPath, status: .succeeded,
+                                   message: "copied", completedAt: now.addingTimeInterval(Double(index - 10))))
+        }
+        let id = UUID()
+        let unresolved = ActionResult(id: id, action: .openTerminalApplication, status: .unconfirmed,
+                                      message: "unconfirmed", terminal: .init(application: .terminal, mode: .tab),
+                                      terminalDirectory: root)
+        let notice = TransportNotice(id: id, failure: .init(.interrupted, "waiting"))
+        try store.saveNotice(notice)
+        XCTAssertEqual(try store.recentOperations().first?.message, "waiting")
+        XCTAssertEqual(try store.recentOperations(unsaved: [unresolved]).first?.message, "unconfirmed")
+        try store.finish(unresolved)
+        try store.saveNotice(notice)
+        let recent = try store.recentOperations()
+        XCTAssertEqual(recent.count, 5)
+        XCTAssertEqual(recent.first?.title, "打开终端于新标签页")
+        XCTAssertEqual(recent.filter { $0.id == id }.count, 1)
+        let confirmed = request(.init(application: .terminal, mode: .window))
+        try store.finish(.init(id: confirmed.id, action: confirmed.action, status: .failed,
+                               message: "failure with a path", terminalDirectory: root))
+        try store.redactConfirmedResults()
+        try store.saveNotice(.init(id: confirmed.id, failure: .init(.interrupted, "late")))
+        try store.pruneOldRecords(now: Date().addingTimeInterval(8 * 24 * 3600))
+        let reopened = try SharedStore(root: root)
+        XCTAssertEqual(try reopened.recentOperations().map(\.id), [id])
+        XCTAssertEqual(try reopened.result(id)?.terminalDirectory, root)
+        XCTAssertNil(try reopened.result(confirmed.id)?.terminalDirectory)
+        XCTAssertFalse(try reopened.claim(confirmed))
+    }
+
+    func testInterruptedTerminalKeepsItsOwnRecoveryDirectory() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = try SharedStore(root: directory)
+        let selection = TerminalSelection(application: .iTerm2, mode: .tab)
+        let value = request(selection)
+        XCTAssertTrue(try store.claim(value))
+        try store.recordTerminalDirectory(directory, selection: selection, for: value.id)
+        try store.recoverInterruptedRequests()
+        let receipt = try store.result(value.id)
+        XCTAssertEqual(receipt?.status, .unconfirmed)
+        XCTAssertEqual(receipt?.terminalDirectory, directory)
+        XCTAssertEqual(receipt?.terminal, selection)
+        XCTAssertFalse(try store.claim(value))
+    }
+
+    func testLegacyReceiptSurvivesAndPendingRevealIsPreserved() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = try SharedStore(root: root)
+        let id = UUID()
+        let old: [String: Any] = ["id": id.uuidString, "action": "createFile", "status": "succeeded",
+                                  "outputURL": root.absoluteString, "message": "created", "completedAt": 0,
+                                  "revealStatus": "pending"]
+        let receipt = try JSONDecoder().decode(ActionResult.self, from: JSONSerialization.data(withJSONObject: old))
+        try store.finish(receipt)
+        try store.redactConfirmedResults()
+        XCTAssertEqual(try store.recentOperations().first?.id, id)
+        XCTAssertEqual(try store.result(id)?.outputURL, root)
+    }
+
     func testCorruptDefaultTerminalDoesNotSilentlyResetToTerminal() throws {
         let original = try JSONSerialization.jsonObject(with: JSONEncoder().encode(MenuConfiguration())) as! [String: Any]
         for invalid in [NSNull(), "unknown"] as [Any] {

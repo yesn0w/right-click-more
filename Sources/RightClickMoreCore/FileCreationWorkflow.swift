@@ -10,7 +10,7 @@ public struct CreationReceiptFailure: Error {
     public let outputURL: URL
 }
 
-/// The caller holds the request claim and the directory's security-scoped access.
+/// The caller holds the request claim and has validated the operation directory.
 public enum FileCreationWorkflow {
     public static func run(_ type: BuiltinFileType, in directory: URL, root: URL, requestID: UUID,
                            recording: CreationRecording, reveal: (URL) -> Bool) throws -> ActionResult {

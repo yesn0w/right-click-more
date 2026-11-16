@@ -54,12 +54,13 @@ final class FinderSync: FIFinderSync {
         refreshTerminals()
         do {
             let next = try shared.configuration()
+            let root = try next.startupDiskRoot()
             let nextMenu = try shared.menuConfiguration()
             let changed = next != configuration || nextMenu != menuConfiguration
             if menuConfiguration == nil { lastProblem = nil }
             configuration = next
             menuConfiguration = nextMenu
-            FIFinderSyncController.default().directoryURLs = Set(next.grant.map { [$0.rootURL] } ?? [])
+            FIFinderSyncController.default().directoryURLs = [root]
             // Avoid watching a file that we continuously rewrite ourselves.
             if changed || !recordedConnection {
                 try shared.recordConnection(ExtensionConnection(instanceID: instanceID, configurationRevision: next.revision,
@@ -151,22 +152,22 @@ final class FinderSync: FIFinderSync {
                 [weak self] _, error in
                 guard error != nil else { return }
                 DispatchQueue.main.async {
-                    self?.report(request.id, failure: AppFailure(.launchFailed, "未能唤起主应用，请手动打开 Right Click More 查看状态。"))
+                    self?.report(request.id, action: request.action, failure: AppFailure(.launchFailed, "未能唤起主应用，请手动打开 Right Click More 查看状态。"))
                 }
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + 10) { [weak self] in
                 guard let self, self.waiting.contains(request.id) else { return }
                 if (try? shared.result(request.id)) != nil { self.readResults(); return }
-                self.report(request.id, failure: AppFailure(.interrupted, "结果未确认，请打开主应用检查；不要重复执行。"))
+                self.report(request.id, action: request.action, failure: AppFailure(.interrupted, "结果未确认，请打开主应用检查；不要重复执行。"))
             }
         } catch {
-            report(request.id, failure: error as? AppFailure ?? AppFailure(.io, "无法提交请求，请打开主应用检查连接。"))
+            report(request.id, action: request.action, failure: error as? AppFailure ?? AppFailure(.io, "无法提交请求，请打开主应用检查连接。"))
         }
     }
 
-    private func report(_ id: UUID, failure: AppFailure) {
+    private func report(_ id: UUID, action: ActionKind, failure: AppFailure) {
         lastProblem = failure.message
-        try? shared?.saveNotice(TransportNotice(id: id, failure: failure))
+        try? shared?.saveNotice(TransportNotice(id: id, failure: failure, action: action))
     }
 
     private func readResults() {

@@ -19,7 +19,7 @@ public enum FileService {
                               beforeCommit: (URL) throws -> Void = { _ in }) throws -> URL {
         try TemplateName.validate(payload.fileName)
         guard ContextResolver.contains(directory, in: root) else {
-            throw AppFailure(.outsideScope, "创建目录超出当前授权范围。")
+            throw AppFailure(.outsideScope, "创建目录超出当前操作范围。")
         }
         try ScopePolicy.rejectSymlinkAncestors(of: root)
         let rootFD = open(root.path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)

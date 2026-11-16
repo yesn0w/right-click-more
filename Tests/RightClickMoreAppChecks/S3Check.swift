@@ -29,6 +29,14 @@ import RightClickMoreCore
         Task { @MainActor in
             do {
                 var report: [String: Any] = ["fixture": fixture.path, "signedGroup": signedGroup]
+                for (code, expected) in [(EPERM, FailureCode.diskPrivacy), (EACCES, .permission),
+                                         (EROFS, .io), (ENOENT, .missingTarget)] {
+                    let underlying = NSError(domain: NSPOSIXErrorDomain, code: Int(code))
+                    let wrapped = NSError(domain: NSCocoaErrorDomain, code: NSFileWriteUnknownError,
+                                          userInfo: [NSUnderlyingErrorKey: underlying])
+                    require(PermissionCoordinator.fileAccessFailure(wrapped)?.code == expected, "Wrong file access recovery")
+                }
+                report["fileAccessRecovery"] = true
                 let clipboardBefore = NSPasteboard.general.changeCount
                 let installed = TerminalAdapter.installedApplications()
                 report["installed"] = TerminalApplication.allCases.filter { installed.contains($0) }.map(\.rawValue)
@@ -128,6 +136,38 @@ import RightClickMoreCore
                     require(model.menuSettingsError != nil, "Save failure not shown")
                     model.restoreDefaultMenuSettings()
                 }
+                let scope = try store.configuration()
+                guard let grant = scope.grant else { fatalError("Startup scope missing") }
+                let request = ActionRequest(action: .openTerminalApplication,
+                    context: .init(kind: .container, targetedURL: special, selectedURLs: []),
+                    grant: grant, configurationRevision: scope.revision, terminal: .init(application: .terminal, mode: .tab))
+                var submissions = 0
+                var testAdapter = TerminalAdapter()
+                testAdapter.performService = { _, _ in submissions += 1; return true }
+                model.terminalAdapter = testAdapter
+                try store.enqueue(request)
+                model.handle(WakeURL.make(request.id))
+                for _ in 0..<500 {
+                    if try store.result(request.id) != nil { break }
+                    try await Task.sleep(nanoseconds: 10_000_000)
+                }
+                require(try store.result(request.id)?.status == .succeeded, "Terminal failed without a bookmark")
+                model.handle(WakeURL.make(request.id))
+                try await Task.sleep(nanoseconds: 50_000_000)
+                require(submissions == 1, "Terminal was not submitted exactly once")
+                let next = ActionRequest(action: request.action, context: request.context, grant: grant,
+                                         configurationRevision: scope.revision, terminal: request.terminal)
+                try store.enqueue(next)
+                model.handle(WakeURL.make(next.id))
+                for _ in 0..<500 {
+                    if try store.result(next.id) != nil { break }
+                    try await Task.sleep(nanoseconds: 10_000_000)
+                }
+                require(try store.result(next.id)?.status == .succeeded && submissions == 2, "Independent click was lost")
+                report["independentClicks"] = true
+                report["failedSaveRollsBack"] = true
+                report["terminalWorksWithoutBookmark"] = true
+                report["duplicateRequestHasNoSideEffects"] = true
                 report["warpTimeoutUnconfirmedNoRetry"] = true
                 report["clipboardUnchanged"] = true
                 if let raw = option("--open-terminal"), let application = TerminalApplication(rawValue: raw) {

@@ -319,16 +319,18 @@ private struct StatusPage: View {
                 Button("管理 Finder 扩展…", action: model.showExtensionSettings)
             }.frame(maxWidth: .infinity, alignment: .leading).padding(8)
         }
-        GroupBox("目录授权") {
-            VStack(alignment: .leading, spacing: 12) {
-                Text(model.directory.map { "已保存授权目录：\($0.path)" } ?? "尚未授权。默认授权范围为根目录 /。")
-                    .textSelection(.enabled)
+        GroupBox("完全磁盘访问权限") {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("普通本地目录可直接使用。需要访问受隐私保护的目录时，请在系统设置中查看或更改开关。")
+                Text("1. 打开“系统设置 → 隐私与安全性 → 完全磁盘访问权限”。")
+                Text("2. 开启 Right Click More。列表中找不到时，点击“+”添加当前应用。")
+                Text("3. 如果 macOS 提示重新打开应用，请按提示操作。")
                 HStack {
-                    Button("授权根目录 /…", action: model.authorizeRootDirectory).disabled(!model.sharedReady)
-                    Button("移除授权", action: model.revokeDirectory).disabled(model.directory == nil)
+                    Button("打开完全磁盘访问权限设置", action: model.openFullDiskAccessSettings)
+                    Button("在 Finder 中显示应用", action: model.showApplicationInFinder)
                 }
-                Text("授权记录会在实际操作时再次验证。仅支持内置磁盘普通本地目录；云盘、外接盘、SMB、最近使用、搜索结果、废纸篓及系统保护目录不在范围内。")
-                    .font(.caption).foregroundStyle(.secondary)
+                if let feedback = model.permissionFeedback { Text(feedback).font(.callout) }
+                if let error = model.configurationError { Text(error).foregroundStyle(.red) }
             }.frame(maxWidth: .infinity, alignment: .leading).padding(8)
         }
         if let error = model.menuSettingsError {
@@ -337,24 +339,39 @@ private struct StatusPage: View {
                 Button("恢复全部菜单默认设置", action: model.restoreDefaultMenuSettings).disabled(!model.sharedReady)
             }
         }
-        GroupBox("操作结果") {
+        GroupBox("最近操作") {
             VStack(alignment: .leading, spacing: 12) {
-                Text(model.message).textSelection(.enabled)
-                if model.recoveryDirectory != nil {
-                    Button("复制终端目录路径", action: model.copyRecoveryDirectory)
+                if let error = model.historyReadError { Text(error).foregroundStyle(.red) }
+                if model.recent.isEmpty && model.historyReadError == nil {
+                    Text("暂无操作记录").foregroundStyle(.secondary)
                 }
-                if let output = model.unrecordedOutput { recoveryButtons(output) }
-                ForEach(model.recent.prefix(5)) { result in
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(result.message).font(.callout)
-                        if let url = result.outputURL {
-                            if result.status == .unconfirmed {
-                                Text(url.path).font(.caption).textSelection(.enabled)
-                                Button("打开检查目录") { model.openRecoveryDirectory(url) }.controlSize(.small)
-                            } else { recoveryButtons(url) }
+                ForEach(model.recent) { operation in
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack {
+                            Text(operation.title).fontWeight(.medium)
+                            Spacer()
+                            Text(operation.date.formatted(date: .abbreviated, time: .standard))
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                        Text(operation.message).font(.callout).textSelection(.enabled)
+                        if case .receipt(let result) = operation {
+                            if result.failure?.code == .diskPrivacy {
+                                Button("打开完全磁盘访问权限设置", action: model.openFullDiskAccessSettings).controlSize(.small)
+                            }
+                            if let directory = result.terminalDirectory, result.status == .failed || result.status == .unconfirmed {
+                                Button("复制终端目录路径") { model.copyRecoveryDirectory(directory) }.controlSize(.small)
+                            }
+                            if let url = result.outputURL {
+                                if result.status == .unconfirmed {
+                                    Text(url.path).font(.caption).textSelection(.enabled)
+                                    Button("打开检查目录") { model.openRecoveryDirectory(url) }.controlSize(.small)
+                                } else { recoveryButtons(url, action: result.action) }
+                            }
                         }
                     }
+                    Divider()
                 }
+                if let feedback = model.historyFeedback { Text(feedback).font(.callout) }
                 HStack {
                     Button("刷新状态", action: model.refresh)
                     Button("清理已确认记录", action: model.clearConfirmedRecords)
@@ -365,7 +382,7 @@ private struct StatusPage: View {
             .font(.caption).foregroundStyle(.secondary)
     }
 
-    private func recoveryButtons(_ url: URL) -> some View {
+    private func recoveryButtons(_ url: URL, action: ActionKind) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(url.path).font(.caption).textSelection(.enabled)
             HStack {

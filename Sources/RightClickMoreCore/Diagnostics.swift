@@ -35,8 +35,10 @@ public final class Diagnostics {
         }
     }
 
-    public func clear() throws {
+    public func clearConfirmed(in store: SharedStore) throws {
         for url in try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil) {
+            guard let id = UUID(uuidString: url.deletingPathExtension().lastPathComponent),
+                  try store.result(id)?.hiddenFromHistory == true else { continue }
             try FileManager.default.removeItem(at: url)
         }
     }

@@ -22,9 +22,9 @@ import RightClickMoreCore
         let store = try SharedStore(root: fixture.appendingPathComponent("queue"))
         let files = fixture.appendingPathComponent("files", isDirectory: true)
         try FileManager.default.createDirectory(at: files, withIntermediateDirectories: true)
-        let grant = DirectoryGrant(rootURL: files)
-        try store.saveConfiguration(.init(revision: 9, grant: grant))
         let model = AppModel(store: store)
+        let scope = try store.configuration()
+        guard let grant = scope.grant else { fatalError("Startup scope missing") }
         let delegate = AppDelegate(model: model, showsInDock: false)
         app.delegate = delegate
         Task { @MainActor in
@@ -32,7 +32,7 @@ import RightClickMoreCore
                 model.selectedSection = .newFile
                 model.setMenuPreference(\.jsonEnabled, to: false)
                 require(try store.menuConfiguration().preferences.jsonEnabled == false, "Immediate save failed")
-                require(try store.configuration().revision == 9, "Menu changed grant revision")
+                require(try store.configuration().revision == scope.revision, "Menu changed grant revision")
                 let committed = model.menuConfiguration
                 chmod(store.root.path, 0o555)
                 model.setMenuPreference(\.txtEnabled, to: false)
@@ -48,7 +48,7 @@ import RightClickMoreCore
                 let clipboardBefore = NSPasteboard.general.changeCount
                 for action in ActionKind.allCases {
                     let request = ActionRequest(action: action, context: .init(kind: .container, targetedURL: files, selectedURLs: []),
-                                                grant: grant, configurationRevision: 9,
+                                                grant: grant, configurationRevision: scope.revision,
                                                 creation: action == .createFile ? .init(mode: .blank, fileType: .markdown) : nil,
                                                 terminal: action == .openTerminalApplication ? .init(application: .terminal, mode: .tab) : nil)
                     try store.enqueue(request)
@@ -63,15 +63,13 @@ import RightClickMoreCore
                 model.restoreDefaultMenuSettings()
                 model.setMenuPreference(\.terminalEnabled, to: false)
                 let request = ActionRequest(action: .createJSON, context: .init(kind: .container, targetedURL: files, selectedURLs: []),
-                                            grant: grant, configurationRevision: 9)
+                                            grant: grant, configurationRevision: scope.revision)
                 try store.enqueue(request)
                 model.handle(WakeURL.make(request.id))
                 try await waitFor { try store.result(request.id) != nil }
-                require(try store.result(request.id)?.failure?.code == .permission, "Unrelated switch incorrectly disabled JSON")
+                require(try store.result(request.id)?.status == .succeeded, "Unrelated switch incorrectly disabled JSON")
                 model.restoreDefaultMenuSettings()
-                try store.saveConfiguration(.init(revision: 10, grant: nil))
                 model.refresh()
-                model.message = "界面验证使用隔离数据；尚未授权，未触发 Terminal 或剪贴板动作。"
                 let benchmarks = fixture.appendingPathComponent("benchmarks", isDirectory: true)
                 try FileManager.default.createDirectory(at: benchmarks, withIntermediateDirectories: true)
                 var creationSamples: [Double] = []

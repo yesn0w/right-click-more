@@ -11,7 +11,7 @@ public struct FileMetadataReader: MetadataReading {
     public func kind(of url: URL) throws -> NodeKind {
         var info = stat()
         guard lstat(url.path, &info) == 0 else {
-            throw AppFailure(.missingTarget, "目标已不存在或无法读取，请重新选择。")
+            throw AtomicFile.posixFailure()
         }
         if (info.st_mode & S_IFMT) == S_IFLNK { return .symbolicLink }
         let values = try url.resourceValues(forKeys: [.isAliasFileKey, .isPackageKey, .isDirectoryKey])
@@ -66,7 +66,7 @@ public enum ContextResolver {
                                metadata: MetadataReading = FileMetadataReader()) throws -> URL {
         let target = try selectedTarget(snapshot)
         guard contains(target, in: root) else {
-            throw AppFailure(.outsideScope, "目标不在当前授权目录中。")
+            throw AppFailure(.outsideScope, "目标不在当前操作范围内。")
         }
         let kind = try metadata.kind(of: target)
         if snapshot.kind == .container {
@@ -84,13 +84,15 @@ public enum ContextResolver {
             throw AppFailure(.unsupportedContext, "S0 不通过符号链接或替身创建文件、打开终端。")
         }
         guard contains(destination, in: root) else {
-            throw AppFailure(.outsideScope, "操作目录超出当前授权范围。")
+            throw AppFailure(.outsideScope, "操作目录超出当前操作范围。")
         }
         return destination
     }
 }
 
 public enum ScopePolicy {
+    public static let startupDisk = URL(fileURLWithPath: "/", isDirectory: true)
+
     public static var actualHome: URL {
         if let directory = getpwuid(getuid())?.pointee.pw_dir {
             return URL(fileURLWithPath: String(cString: directory), isDirectory: true)
@@ -131,7 +133,7 @@ public enum ScopePolicy {
     public static func validateLocation(_ url: URL) throws {
         let target = url.standardizedFileURL
         guard !isExcludedPath(target) else {
-            throw AppFailure(.outsideScope, "该位置不在支持范围内。根目录授权不会放开云盘、外接盘、网络盘、废纸篓或系统保护目录。")
+            throw AppFailure(.outsideScope, "该位置不在支持范围内。仅支持内置磁盘上的普通本地目录。")
         }
         let values = try target.resourceValues(forKeys: [.volumeIsInternalKey, .volumeIsLocalKey, .isUbiquitousItemKey])
         guard values.volumeIsInternal == true, values.volumeIsLocal == true, values.isUbiquitousItem != true else {
@@ -143,7 +145,7 @@ public enum ScopePolicy {
         // Inspect the item itself first: checking only its parent would allow copying the
         // path of excluded roots such as /System, /Volumes or ~/Library.
         guard !isExcludedPath(url) else {
-            throw AppFailure(.outsideScope, "该位置不在支持范围内，不能通过根目录授权执行操作。")
+            throw AppFailure(.outsideScope, "该位置不在支持范围内。")
         }
         let inspected = action == .copyFullPath ? url.deletingLastPathComponent() : url
         try validateLocation(inspected)
@@ -162,7 +164,7 @@ public enum ScopePolicy {
             path.appendPathComponent(component)
             var info = stat()
             guard lstat(path.path, &info) == 0 else {
-                throw AppFailure(.missingTarget, "目标目录已移动、删除或不可访问。")
+                throw AtomicFile.posixFailure()
             }
             guard (info.st_mode & S_IFMT) != S_IFLNK else {
                 throw AppFailure(.outsideScope, "目录路径经过符号链接，S0 不执行此操作。")

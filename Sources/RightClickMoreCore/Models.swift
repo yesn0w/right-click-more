@@ -6,7 +6,7 @@ public enum Product {
     public static let bundleID = "com.yesn0w.rightclickmore"
     public static let extensionID = "com.yesn0w.rightclickmore.finder"
     public static let groupID = "K6927C9BS8.com.yesn0w.rightclickmore"
-    public static let protocolVersion = 1
+    public static let protocolVersion = 2
     public static let requestLifetime: TimeInterval = 300
 }
 
@@ -90,6 +90,13 @@ public struct DirectoryGrant: Codable, Equatable {
 }
 
 public struct ScopeConfiguration: Codable, Equatable {
+    public func startupDiskRoot() throws -> URL {
+        guard schemaVersion == Product.protocolVersion, grant?.rootURL == ScopePolicy.startupDisk else {
+            throw AppFailure(.invalidRequest, "启动磁盘范围尚未就绪，请打开主应用后重试。")
+        }
+        return ScopePolicy.startupDisk
+    }
+
     public let schemaVersion: Int
     public let revision: Int
     public let grant: DirectoryGrant?
@@ -138,7 +145,7 @@ public struct ActionRequest: Codable {
         guard configuration.schemaVersion == Product.protocolVersion,
               configuration.grant?.id == grantID,
               configuration.revision == configurationRevision else {
-            throw AppFailure(.permission, "目录授权已改变，请重新打开菜单或重新选择目录。")
+            throw AppFailure(.permission, "Finder 操作范围已更新，请重新打开右键菜单。")
         }
     }
 }
@@ -148,6 +155,7 @@ public enum OperationStatus: String, Codable {
 }
 
 public enum FailureCode: String, Codable {
+    case diskPrivacy
     case invalidRequest, expiredRequest, permission, outsideScope, unsupportedContext
     case missingTarget, io, interrupted, launchFailed, automationDenied, terminalFailed
     case featureDisabled, menuConfiguration, templateInvalid, templateChanged, templateView
@@ -172,13 +180,22 @@ public struct ActionResult: Codable, Identifiable {
     public let message: String
     public let completedAt: Date
     public let revealStatus: RevealStatus?
+    public let terminal: TerminalSelection?
+    public let terminalDirectory: URL?
+    public let hiddenFromHistory: Bool?
+
+    public var needsVerification: Bool {
+        status == .unconfirmed || status == .executing || status == .pending || revealStatus == .pending
+    }
 
     public init(id: UUID, action: ActionKind, status: OperationStatus, outputURL: URL? = nil,
                 failure: AppFailure? = nil, message: String, completedAt: Date = Date(),
-                revealStatus: RevealStatus? = nil) {
+                revealStatus: RevealStatus? = nil, terminal: TerminalSelection? = nil,
+                terminalDirectory: URL? = nil, hiddenFromHistory: Bool? = nil) {
         self.id = id; self.action = action; self.status = status; self.outputURL = outputURL
         self.failure = failure; self.message = message; self.completedAt = completedAt
-        self.revealStatus = revealStatus
+        self.revealStatus = revealStatus; self.terminal = terminal
+        self.terminalDirectory = terminalDirectory; self.hiddenFromHistory = hiddenFromHistory
     }
 }
 
@@ -187,6 +204,8 @@ public struct ExecutionClaim: Codable {
     public let action: ActionKind
     public let startedAt: Date
     public var proposedOutputURL: URL?
+    public var terminal: TerminalSelection?
+    public var terminalDirectory: URL?
 }
 
 public struct ExtensionConnection: Codable {

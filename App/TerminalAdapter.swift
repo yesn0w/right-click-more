@@ -61,8 +61,13 @@ import RightClickMoreCore
                     guard !completed else { return }
                     completed = true
                     if let error {
-                        continuation.resume(throwing: AppFailure(.terminalFailed,
-                            "\(app.displayName) 未能打开目标目录。\(error.localizedDescription)"))
+                        if app == .iTerm2, let failure = PermissionCoordinator.fileAccessFailure(error as NSError)
+                            ?? directoryAccessFailure(at: directory) {
+                            continuation.resume(throwing: failure)
+                        } else {
+                            continuation.resume(throwing: AppFailure(.terminalFailed,
+                                "\(app.displayName) 未能打开目标目录。\(error.localizedDescription)"))
+                        }
                     } else { continuation.resume() }
                 }
             }
@@ -73,5 +78,15 @@ import RightClickMoreCore
                 continuation.resume(throwing: AppFailure(.interrupted, "\(app.displayName) 打开结果未确认，请检查终端，勿重复点击。"))
             }
         }
+    }
+    // Launch Services may return a generic error. Check the actual target after a
+    // failed directory handoff so the user can distinguish access and launch failures.
+    private func directoryAccessFailure(at directory: URL) -> AppFailure? {
+        let fd = Darwin.open(directory.path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
+        guard fd >= 0 else {
+            return PermissionCoordinator.fileAccessFailure(AtomicFile.posixFailure())
+        }
+        Darwin.close(fd)
+        return nil
     }
 }
