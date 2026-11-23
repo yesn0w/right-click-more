@@ -139,12 +139,11 @@ final class FinderSync: FIFinderSync {
         let request = ActionRequest(action: command.action, context: command.context,
                                     grant: grant, configurationRevision: command.configuration.revision, creation: command.creation, terminal: command.terminal)
         do {
+            let applicationURL = try ApplicationLocation.containingApplication(
+                forExtensionAt: Bundle(for: FinderSync.self).bundleURL)
             try shared.enqueue(request)
             waiting.insert(request.id)
             lastProblem = nil
-            let applicationURL = ScopePolicy.actualHome.appendingPathComponent("Applications/Right Click More.app", isDirectory: true)
-            // The installer verifies this fixed destination's identifier and signature.
-            // An extension's Bundle lookup is not a reliable test of host launchability.
             let options = NSWorkspace.OpenConfiguration()
             options.activates = false
             options.addsToRecentItems = false
