@@ -94,7 +94,7 @@ python3 scripts/package_dmg.py --derived-data-path build/S2DerivedData
 
 使用自定义构建目录时，打包同样需要明确来源，例如 `python3 scripts/package_dmg.py --derived-data-path build/MenuBarDerivedData`。脚本对照源码中的版本、build 和后台应用标记拒绝旧构建，避免将旧产物发布为新版本。
 
-从 DMG 安装时，先退出旧应用，再复制至 `~/Applications/Right Click More.app`，弹出映像后打开。不要直接从映像或系统 `/Applications` 运行，扩展会按用户主目录下的固定位置唤起主应用。终端版本说明见 [0.3.0](docs/releases/0.3.0.zh-CN.md)。
+从 DMG 安装时，先退出旧应用，再将完整的 `Right Click More.app` 复制至系统 `/Applications`（Macintosh HD → 应用程序）或个人 `~/Applications`，弹出映像后打开。当前源码中的扩展根据自身所在的应用包自动定位主应用，不再依赖固定安装路径；已发布的 0.3.0 安装包仍要求 `~/Applications`，需重新构建才能使用此修复。移动应用后，从新位置打开主应用；若 Finder 仍使用旧扩展，在系统设置中关闭再开启本扩展。不要直接从映像运行。终端版本说明见 [0.3.0](docs/releases/0.3.0.zh-CN.md)。
 
 ## 本机安装
 
@@ -115,7 +115,7 @@ python3 scripts/install_local.py --derived-data-path build/S2DerivedData \
 
 `--derived-data-path` 默认值为 `build/DerivedData`；相对路径以仓库根目录为基准，也可传绝对路径。脚本先显示来源、目标及版本，核对主应用和扩展的 Bundle ID、版本、build 与当前源码配置，以及后台应用标记、图标和签名；旧构建会在替换之前被拒绝。
 
-安装位置固定为 `~/Applications/Right Click More.app`。脚本备份旧版本，原子替换应用，只停止本产品扩展，保留共享配置；暂存及安装后均比对全部文件的 SHA-256，替换后验证失败会原子恢复旧版。备份在 `~/Library/Application Support/RightClickMore/BuildBackups/`。更新后先打开主应用完成系统注册，再验证 Finder 菜单；若扩展未恢复，可在系统设置中关闭再开启本扩展。
+本机安装脚本仍安装至 `~/Applications/Right Click More.app`；也可将构建好的完整应用包手动安装至系统 `/Applications`。脚本备份旧版本，原子替换应用，只停止本产品扩展，保留共享配置；暂存及安装后均比对全部文件的 SHA-256，替换后验证失败会原子恢复旧版。备份在 `~/Library/Application Support/RightClickMore/BuildBackups/`。更新后先打开主应用完成系统注册，再验证 Finder 菜单；若扩展未恢复，可在系统设置中关闭再开启本扩展。
 
 1. 在主应用点击“管理 Finder 扩展…”。本机 macOS 15.7.5 将它列在“通用 → 登录项与扩展 → 文件提供程序”中，开启 Right Click More。
 2. 需要完全磁盘访问时，在“状态与授权”点击“打开完全磁盘访问权限设置”，进入“隐私与安全性 → 完全磁盘访问权限”。开启 Right Click More 并按系统提示重新打开应用。列表里找不到时，点击“在 Finder 中显示应用”，用系统设置里的“+”添加当前安装包。
