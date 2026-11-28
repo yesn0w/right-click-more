@@ -30,6 +30,6 @@ Select Terminal, iTerm2 or Warp as your default terminal. Warp has only been tes
 2. Under **Status & Permissions**, click **Manage Finder Extension…** and enable Right Click More in System Settings.
 3. Right-click empty space in a local folder and choose **Right Click More → Create File → Markdown .md** to create a Markdown file there.
 
-Click the mouse icon in the menu bar and choose **Open Main Window** to customize the menu, manage templates or review recent activity. Under **Status & Permissions → Language**, leave **Follow System** selected or choose **English** or **简体中文**. Follow System uses the first supported language in your macOS language list and falls back to English. Reopen the Finder menu to see the change. The language picker is included in builds from this source tree. The published v0.3.0 package uses Chinese labels.
+Click the mouse icon in the menu bar and choose **Open Main Window** to customize the menu, manage templates or review recent activity. Under **Status & Permissions → Language**, leave **Follow System** selected or choose **English** or **简体中文**. Follow System uses the first supported language in your macOS language list and falls back to English. Reopen the Finder menu to see the change. The installed version and build number appear on the same page.
 
 [Contributing, building and testing](CONTRIBUTING.md#building-and-testing) · [Report an issue](https://github.com/yesn0w/right-click-more/issues) · [Project documentation](docs/README.md) · [MIT license](LICENSE)

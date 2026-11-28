@@ -1,9 +1,9 @@
-Right Click More 0.3.0 (build 9) — Local installation
+Right Click More 0.4.0 (build 10) — Local installation
 Simplified Chinese: INSTALL.zh-CN.txt in the repository, or 安装说明.txt on the disk image.
 
-The language picker is available in builds from the bilingual source. The published v0.3.0 app uses Chinese labels. In that app, Status & Permissions is “状态与授权” and Manage Finder Extension… is “管理 Finder 扩展…”.
+Under Status & Permissions, you can check the installed version and choose Follow System, English or 简体中文. Reopen the Finder menu to see a language change.
 
-1. Before updating, choose Quit Right Click More from the mouse icon in the menu bar. For the published v0.3.0 package, copy the entire Right Click More.app to ~/Applications. Builds from main that include the installation-location fix can also run from /Applications. If installing from a DMG, eject it before opening the installed copy.
+1. Before updating, choose Quit Right Click More from the mouse icon in the menu bar. Copy the entire Right Click More.app into ~/Applications or /Applications. Eject the disk image and open the installed copy.
 2. In Status & Permissions, click Manage Finder Extension… and enable Right Click More in System Settings. Right-click in an ordinary local folder to create a file, copy a full path or open a terminal in a new window or tab.
 3. Ordinary folders and folders for which you already have permission work directly. For Full Disk Access, click Open Full Disk Access Settings under Status & Permissions to go to System Settings → Privacy & Security → Full Disk Access.
 4. Turn on Right Click More. If it is missing, click Show App in Finder and use the + button in System Settings to add the installed app. Quit and reopen if macOS prompts you to. System Settings shows the current permission.

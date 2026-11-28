@@ -2,6 +2,8 @@
 
 [简体中文](README.zh-CN.md)
 
+[Version 0.4.0](releases/0.4.0.md) covers the bilingual release, installation and how to check the installed version.
+
 For installation and current menu labels, see the [user guide](../README.md#using-the-finder-menu). The specifications and test records below describe individual releases. A requirement or a test plan records what was intended. The validation record for that build shows what was actually checked.
 
 ## Terminal support in 0.3.0
