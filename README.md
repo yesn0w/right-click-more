@@ -2,7 +2,9 @@
 
 <img src="App/Assets.xcassets/AppIcon.appiconset/icon_128x128@1x.png" width="128" height="128" alt="Right Click More app icon">
 
-仅供本人本地安装使用的 macOS Finder 右键工具。当前开发版实现 S2：**创建空白文件、创建模板文件**两组各支持 TXT、Markdown、JSON、DOCX、XLSX、PPTX，独立选择菜单类型；每类型一个模板，提供上传、移除、显式保存重命名，以及用默认程序打开只读查看副本。保留完整路径复制、默认终端选择、设置侧栏和系统权限设置入口。只开发和测试 macOS **15.7.x**；本轮使用 **15.7.5 / Apple Silicon / Xcode 16.4 / macOS 15.5 SDK**。
+Right Click More 是一款 macOS Finder 右键工具，可以在当前目录创建文件和文件夹、打开终端或复制路径。项目采用 [MIT 许可证](LICENSE)。维护者在自己的 Mac 上开发和测试，目标系统为 macOS **15.7.x**，实测环境为 **15.7.5 / Apple Silicon / Xcode 16.4 / macOS 15.5 SDK**。
+
+**创建空白文件**和**创建模板文件**两组菜单均支持 TXT、Markdown、JSON、DOCX、XLSX、PPTX，可分别勾选类型。每种类型可上传一个模板、重命名、移除，或用默认程序打开只读副本。
 
 当前源码为 **0.3.0（build 9）**，支持自定义新建文件夹名称、完全磁盘访问设置入口、Terminal／iTerm2／Warp 默认终端选择和两个二级菜单动作：“打开终端于新标签页”“打开终端于新窗口”。范围见 [终端 PRD](docs/PRD-S3-TERMINALS.zh-CN.md)，实际验证与安装状态见 [终端验证记录](docs/S3-TERMINALS-VALIDATION.zh-CN.md)，变更见 [0.3.0 版本说明](docs/releases/0.3.0.zh-CN.md)。S2 历史证据保留在 [S2 验证记录](docs/S2-VALIDATION.zh-CN.md)。
 
@@ -22,7 +24,15 @@ Right Click More ▸
 
 两组类型平铺在同一子菜单内，最多三级。只有两组均有选择时显示中间分割线，空组隐藏。
 
-首次打开后即可在已有访问权限的普通本地目录使用 Finder 菜单。需要访问受隐私保护的目录时，从“状态与授权”打开“完全磁盘访问权限”设置。云盘/第三方网盘、外接盘、SMB、最近使用、搜索结果、废纸篓及系统保护目录均不覆盖。当前没有 App Store 或公开分发计划。
+首次打开后即可在已有访问权限的普通本地目录使用 Finder 菜单。需要访问受隐私保护的目录时，从“状态与授权”打开“完全磁盘访问权限”设置。云盘/第三方网盘、外接盘、SMB、最近使用、搜索结果、废纸篓及系统保护目录均不覆盖。维护者目前仅制作本机安装包，暂无通过 App Store 或其他渠道发布安装包的计划。
+
+## 参与项目
+
+遇到 Finder 菜单异常，或想建议新的右键操作，可以在 [Issues](https://github.com/yesn0w/right-click-more/issues) 描述当时的操作。准备修改代码或文档，请先阅读[贡献指南](CONTRIBUTING.md)。其中列出了无需签名即可运行的核心测试，以及验证主应用和 Finder 扩展所需的环境。
+
+## 许可证
+
+本项目的代码、文档和应用图标（含原图、优化母版及各尺寸资源）均按 MIT 许可证授权，版权署名为 `yesn0w`。你可以使用、修改、商用和再发布，包括闭源分发。分发本项目的副本或实质性部分时，请随附版权和许可声明。完整条款见 [LICENSE](LICENSE)。
 
 ## 文档和进度
 
