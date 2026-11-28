@@ -1,35 +1,33 @@
-# Right Click More 产品规划与技术文档
+# Right Click More project documentation
 
-2026 年 11 月 17 日发布 **0.3.0（build 9）**，包含终端动作、文件访问权限调整及可配置的新建文件夹。
+[简体中文](README.zh-CN.md)
 
-2026 年 11 月 1 日的开发范围为 **0.3.0 终端专项**：默认终端选择及两个二级窗口／标签页动作；跳过 S2 剩余工作，其他 S3 功能暂缓。Warp 仅做模拟检查，按用户要求停止实际验证。
+For installation and current menu labels, see the [user guide](../README.md#using-the-finder-menu). The specifications and test records below describe individual releases. A requirement or a test plan records what was intended. The validation record for that build shows what was actually checked.
 
-- [S3 终端专项 PRD](PRD-S3-TERMINALS.zh-CN.md)：终端名单、二级菜单、配置升级与失败行为。
-- [S3 终端验证记录](S3-TERMINALS-VALIDATION.zh-CN.md)：自动检查、本机接口与待验证项。
-- [0.3.0 本地版本说明](releases/0.3.0.zh-CN.md)。
+## Terminal support in 0.3.0
 
-本目录保存 2026 年 10 月 31 日更新的总体与分阶段 PRD 0.4 草案、S2 PRD 0.2 草案和 S2 Tech Spec，以及既有 S0／S1 规格与验证记录。S0 原型已实现并安装，尚未整体验收通过；S1-02 / S1-05 已按用户要求实现，真实集成仍有待验证项。交付目标是仅供本人在自己的 Mac 本地安装使用。开发和测试统一为 macOS 15.7.x；本轮实测为 15.7.5 / Apple Silicon / Xcode 16.4 / macOS 15.5 SDK，不要求其他系统版本或跨机型适配。
+Version 0.3.0 (build 9), released on November 17, 2026, added terminal actions, updated file permissions and made the default name for new folders configurable.
 
-本期不考虑 App Store 上架、公开分发、公证、下载网站、收费、自动更新服务或外部用户测试。保留本机运行所需的签名与权限验证、扩展启用、手动安装更新、配置备份和卸载。S3 为个人日常验证，S4 为本地安装与稳定使用。
+On November 1, 2026, the maintainer prioritized the default terminal and separate Finder actions for new tabs and windows. Remaining S2 work and other S3 features were deferred. Warp was checked in simulation only, at the maintainer’s request.
 
-- [总体 PRD](PRD.zh-CN.md)：定位、需求优先级、交互规则、权限、架构和质量目标。
-- [分阶段 PRD](PHASED-PRD.zh-CN.md)：S0 至 S4 的范围、用例、交付物及放行条件。
-- [S2 模板与配置 PRD](PRD-S2.zh-CN.md)：两组各六种类型，独立选择；每类型一个模板，支持上传、移除、显式保存重命名及默认程序只读查看；路径扩展为 Should。
-- [S2 Tech Spec](TECH-SPEC-S2.zh-CN.md)：模型、请求、原子配置迁移、有界 Office 校验、受保护查看副本、页面与三级菜单接入。
-- [S2 验证记录](S2-VALIDATION.zh-CN.md)：74 项核心与原生测试、生产沙盒隔离检查、Office 实际查看、重命名交互和真实 Finder 创建，区分通过与待验证。
-- [0.2.0 本地版本说明](releases/0.2.0.zh-CN.md)：两组创建、四项模板管理、配置迁移和默认值。
-- [S0 Tech Spec](TECH-SPEC-S0.zh-CN.md)：第一步开发的工程、菜单、授权、请求协议、动作实现及验收映射。
-- [菜单栏与图标 Tech Spec](TECH-SPEC-MENUBAR.zh-CN.md)：图标优化、菜单栏常驻和关闭窗口后隐藏 Dock 的实现与验收契约。
-- [S0 验证记录](S0-VALIDATION.zh-CN.md)：构建、37 项自动化测试、真实 Finder 证据及待验证项。
-- [S1 文件与菜单 Tech Spec](TECH-SPEC-S1-FILES-MENU.zh-CN.md)：S1-02 / S1-05、四页侧栏、六个开关、三种格式及定位恢复。
-- [S1 验证记录](S1-VALIDATION.zh-CN.md)：0.1.2（build 5）开发版的核心测试、构建、隔离界面验证及未完成集成验收。
-- [构建和安装](../CONTRIBUTING.md#构建和测试)及 [Finder 扩展启用步骤](../README.md#在-finder-中使用)。
-- [0.1.0 版本说明](releases/0.1.0.zh-CN.md)与[DMG 安装说明](INSTALL.zh-CN.txt)：私有仓库安装包、指定图标与已知限制。
-- [0.1.1 版本说明](releases/0.1.1.zh-CN.md)：菜单栏常驻、Dock 生命周期、图标与安装/打包来源校验。
-- [0.1.2 版本说明](releases/0.1.2.zh-CN.md)：三种基础文件、即时菜单设置、侧栏界面、定位恢复与验证程序 Dock 修复。
+- [S3 terminal requirements](PRD-S3-TERMINALS.md) cover supported apps, menu actions, upgrades and failure behavior.
+- [S3 validation](S3-TERMINALS-VALIDATION.md) records automated checks, local terminal behavior and outstanding tests.
+- [0.3.0 release notes](releases/0.3.0.md)
 
-主应用按当前用户的文件权限访问内置启动磁盘上的普通本地目录。云盘及第三方网盘（包括已下载到本机的同步文件）、外接盘、SMB 网络盘、最近使用、搜索结果、废纸篓和系统保护目录均不覆盖、不承诺支持；S0 至 S4 不安排这些场景的适配、专项兼容性验收或备用入口。已同步到云盘或网盘的 Desktop、Documents 也在排除范围内。
+## Plans, specifications and earlier releases
 
-2026 年 10 月 31 日按用户明确要求实现 S1-02 / S1-05，并新增上述规格及记录；这不改变 S0 未放行状态。同日按用户确认方案修订 S2 PRD，并先交付 Tech Spec 再实施 S2 功能，S1 及之前的验收项暂时忽略，不作为本轮规划与排期的前置门槛。历史待验证项保留原状态，S2 新增功能按独立 PRD 验收。
+The overall and phased requirements are draft 0.4, updated October 31, 2026. The S2 requirements are draft 0.2. S0 was implemented and installed, with acceptance still incomplete. S1-02 and S1-05 were implemented at the maintainer’s request. Some integration checks remain open. S2 proceeded under its own requirements without changing earlier acceptance results.
 
-在线可编辑版本：[总体 PRD](https://chatgpt.com/space/page_379f28d4b8ac8191bbc69683214bc392)、[分阶段 PRD](https://chatgpt.com/space/page_ac4e375723d081918c121975b1405f57)、[S0 Tech Spec](https://chatgpt.com/space/page_53f758a6f0d48191971cc96cbf83293a)。现有 PRD 地址保留；在线与本地副本不是自动同步关系，本轮修改本地文档，在线版本尚未同步。
+- [Product requirements](PRD.md) and [phased plan](PHASED-PRD.md) describe priorities, context rules, permissions, architecture, quality targets and the S0–S4 acceptance criteria.
+- [S2 requirements](PRD-S2.md) and [technical specification](TECH-SPEC-S2.md) cover two independently selectable groups of six formats, one template per format, upload, removal, explicit rename, protected preview, configuration migration and bounded Office validation. Additional path formats were optional.
+- [S2 validation](S2-VALIDATION.md) records the 74-test core and native suites, isolated sandbox checks, Office previews, rename interactions and file creation in Finder. See the [0.2.0 release notes](releases/0.2.0.md) for defaults and upgrade behavior.
+- [S0 specification](TECH-SPEC-S0.md) describes the project, menu, authorization, request protocol, actions and acceptance mapping. The [menu bar and icon specification](TECH-SPEC-MENUBAR.md) covers the persistent menu bar icon and Dock behavior. [S0 validation](S0-VALIDATION.md) includes 37 automated tests, actual Finder results and outstanding checks.
+- [S1 files and menus](TECH-SPEC-S1-FILES-MENU.md) covers the four-page sidebar, six switches, three formats and reveal recovery. [S1 validation](S1-VALIDATION.md) includes core tests, builds, isolated UI checks and outstanding integration work for the 0.1.2 development build.
+- [Build and install](../CONTRIBUTING.md#building-and-testing) · [Enable the Finder extension](../README.md#using-the-finder-menu)
+- [0.1.0](releases/0.1.0.md) and the [DMG instructions](INSTALL.txt) cover the private installation package, icon and limitations. [0.1.1](releases/0.1.1.md) covers the menu bar, Dock, icon and build-source checks. [0.1.2](releases/0.1.2.md) covers three file formats, live settings, sidebar navigation, reveal recovery and the verifier’s Dock fix.
+
+The plans target personal installation and manual updates on the maintainer’s Mac. The recorded environment was macOS 15.7.5 on Apple Silicon, Xcode 16.4 and the macOS 15.5 SDK. The project tests on macOS 15.7.x. The plans exclude App Store release, public distribution, notarization, a download site, billing, an update service and external user tests. They retain local signing, permissions, extension enablement, configuration backup and removal. S3 covers personal daily use and S4 covers stable local installation.
+
+The original scope used a user-authorized startup disk root (`/`). Actions support ordinary folders on that disk. Cloud and third-party sync folders (including downloaded files and synced Desktop or Documents), external disks, SMB volumes, Recents, search results, Trash and protected system folders are excluded throughout S0–S4. No compatibility work, acceptance tests or alternative entry points were planned for them.
+
+The original editable online drafts are separate copies and were not synchronized with the local revisions. [Overall requirements](https://chatgpt.com/space/page_379f28d4b8ac8191bbc69683214bc392) · [Phased requirements](https://chatgpt.com/space/page_ac4e375723d081918c121975b1405f57) · [S0 specification](https://chatgpt.com/space/page_53f758a6f0d48191971cc96cbf83293a)

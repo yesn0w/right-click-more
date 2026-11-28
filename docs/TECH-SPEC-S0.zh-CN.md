@@ -1,5 +1,7 @@
 # Right Click More S0 Tech Spec
 
+[English](TECH-SPEC-S0.md)
+
 版本：0.2 草案。日期：2026 年 10 月 30 日。对应 [总体 PRD 0.3](PRD.zh-CN.md) 与 [分阶段 PRD 0.3](PHASED-PRD.zh-CN.md) 的 S0 技术原型。规格中的验收标准不是通过声明；实际证据及未完成项见 [S0 验证记录](S0-VALIDATION.zh-CN.md)。
 
 在线版本：[S0 Tech Spec](https://chatgpt.com/space/page_53f758a6f0d48191971cc96cbf83293a)。
@@ -152,7 +154,7 @@ macOS 15.7.5 实测项目菜单可能返回父目录作为原始 `targetedURL`�
 
 ## 9. 工程、安装和更新
 
-工程文件可由 Python 标准库脚本重新生成；SwiftPM 用于快速运行共享核心测试，Xcode Scheme 同时提供主应用、嵌入扩展与原生测试目标。构建与核心测试命令见[贡献指南](../CONTRIBUTING.md#构建和测试)。
+工程文件可由 Python 标准库脚本重新生成；SwiftPM 用于快速运行共享核心测试，Xcode Scheme 同时提供主应用、嵌入扩展与原生测试目标。构建与核心测试命令见[贡献指南](../CONTRIBUTING.zh-CN.md#构建和测试)。
 
 本机安装脚本先核对 Bundle ID 和嵌套代码签名。更新要求先退出主应用，备份原应用 ZIP，只停止本产品的扩展进程，再对新旧应用执行同卷原子交换，保证固定路径一直存在有效应用。保留授权和配置数据；不退出 Finder、不修改其他扩展。安装后通过系统正常打开固定路径，不能把复制成功算作启动通过。
 

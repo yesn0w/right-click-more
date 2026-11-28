@@ -1,5 +1,7 @@
 # Right Click More 分阶段产品需求 PRD 草案
 
+[English](PHASED-PRD.md)
+
 在线版本：[分阶段 PRD](https://chatgpt.com/space/page_ac4e375723d081918c121975b1405f57)。
 
 本文件把仅供本人本地安装使用的 Right Click More 拆成五份可独立排期和验收的阶段 PRD。每一阶段都规定进入条件、用户故事、需求范围、验收证据、交付物和下一步决策。共同的路径、权限、命名规则以[总体 PRD](https://chatgpt.com/space/page_379f28d4b8ac8191bbc69683214bc392)为准。

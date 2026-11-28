@@ -10,7 +10,7 @@ import RightClickMoreCore
     }
 }
 
-@MainActor final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
+@MainActor final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDelegate {
     private let model: AppModel
     private let showsInDock: Bool
     private let logger = Logger(subsystem: Product.bundleID, category: "Lifecycle")
@@ -89,16 +89,22 @@ import RightClickMoreCore
         item.button?.setAccessibilityLabel(Product.name)
 
         let menu = NSMenu()
-        let open = NSMenuItem(title: "打开主窗口", action: #selector(openMainWindow(_:)), keyEquivalent: "")
+        menu.delegate = self
+        let open = NSMenuItem(title: model.language.text("打开主窗口"), action: #selector(openMainWindow(_:)), keyEquivalent: "")
         open.target = self
         menu.addItem(open)
         menu.addItem(.separator())
-        let quit = NSMenuItem(title: "退出 Right Click More", action: #selector(quitApplication(_:)), keyEquivalent: "q")
+        let quit = NSMenuItem(title: model.language.text("退出 Right Click More"), action: #selector(quitApplication(_:)), keyEquivalent: "q")
         quit.keyEquivalentModifierMask = [.command]
         quit.target = self
         menu.addItem(quit)
         item.menu = menu
         statusItem = item
+    }
+
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        menu.items.first?.title = model.language.text("打开主窗口")
+        menu.items.last?.title = model.language.text("退出 Right Click More")
     }
 
     @objc private func openMainWindow(_ sender: Any?) { showStatus() }

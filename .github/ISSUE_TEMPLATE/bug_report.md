@@ -1,18 +1,18 @@
 ---
-name: 报告问题
-about: 描述可以复现的 Finder 或主应用异常
+name: Report a bug (English)
+about: Report a reproducible problem in Finder or the main app
 ---
 
-## 操作步骤
+## Steps to reproduce
 
-<!-- 从哪里开始？在什么类型的目录？选中了文件、文件夹，还是点击空白处？ -->
+<!-- Which type of folder did you start in? Did you right-click a file, a folder or empty space? -->
 
-## 预期与实际结果
+## Expected and actual results
 
-<!-- 写出菜单、生成文件或状态页的实际表现。如有错误提示，可附上脱敏后的原文。 -->
+<!-- Describe the menu, output file or status page. Include any error message with private information removed. -->
 
-## 环境
+## Environment
 
-- macOS 版本及芯片：
-- Right Click More 版本或提交：
-- 终端名称及版本（仅终端问题）：
+- macOS version and chip:
+- Right Click More version or commit:
+- Terminal app and version (terminal issues only):

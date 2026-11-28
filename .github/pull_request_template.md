@@ -1,7 +1,9 @@
-## 改动与原因
+## Changes and motivation / 改动与原因
 
-<!-- 描述解决的问题、用户可见的变化，引用关联 Issue（如有）。 -->
+<!-- Describe the problem and what changes for users. Link the issue if there is one.
+说明要解决的问题和用户能看到的变化。如有关联 Issue，请附上链接。 -->
 
-## 验证
+## Verification / 验证
 
-<!-- 列出实际运行的命令或手动操作、环境及结果。仅修改文档时可填写核对过的链接或示例。 -->
+<!-- List the commands or manual checks you ran, the environment and the results. For documentation, mention the links or examples you checked.
+列出实际运行的命令或手动检查、使用环境和结果。只修改文档时，请注明核对过的链接或示例。 -->

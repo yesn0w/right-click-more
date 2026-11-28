@@ -1,12 +1,12 @@
 ---
-name: 建议功能
-about: 描述在 Finder 中希望简化的操作
+name: Request a feature (English)
+about: Describe a Finder task you would like to simplify
 ---
 
-## 使用场景
+## Use case
 
-<!-- 你处理什么文件，通常怎样完成这项工作？ -->
+<!-- What files do you work with, and how do you do this task today? -->
 
-## 希望的结果
+## Desired result
 
-<!-- 从哪里发起操作？结束时，希望看到什么？如果已有变通办法，也可以写在这里。 -->
+<!-- Where should the action start and what should you see when it finishes? Mention an existing workaround if you use one. -->

@@ -1,5 +1,7 @@
 # S1-02 / S1-05 Tech Spec：基础新建文件与功能设置
 
+[English](TECH-SPEC-S1-FILES-MENU.md)
+
 版本：0.4。日期：2026 年 10 月 31 日。对应 [分阶段 PRD](PHASED-PRD.zh-CN.md) 的 S1-02、S1-05，基线为 S0 原型，开发和验收范围为 macOS 15.7.x。0.4 纳入用户确认的开关右对齐和终端应用选项布局。本文描述实现契约，不表示整个 S0 或 S1 已放行。实际结果见 [S1 验证记录](S1-VALIDATION.zh-CN.md)。
 
 ## 1. 主窗口与导航

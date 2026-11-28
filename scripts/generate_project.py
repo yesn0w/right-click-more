@@ -71,12 +71,15 @@ for target, paths in source_paths.items():
 
 assets = ref("App/Assets.xcassets", "folder.assetcatalog")
 blank_documents = ref("Sources/RightClickMoreCore/Resources/BlankDocuments", "folder")
+english_strings = ref("Sources/RightClickMoreCore/Resources/en.lproj", "folder")
+phases["Finder"].append(add("Finder:resources", "PBXResourcesBuildPhase", buildActionMask=2147483647,
+                            files=[build_file("finder-english", english_strings)], runOnlyForDeploymentPostprocessing=0))
 phases["App"].append(add("App:resources", "PBXResourcesBuildPhase", buildActionMask=2147483647,
-                         files=[build_file("app-assets", assets),
+                         files=[build_file("app-english", english_strings), build_file("app-assets", assets),
                                 build_file("blank-documents", blank_documents)],
                          runOnlyForDeploymentPostprocessing=0))
 phases["Tests"].append(add("Tests:resources", "PBXResourcesBuildPhase", buildActionMask=2147483647,
-                           files=[build_file("test-blank-documents", blank_documents)],
+                           files=[build_file("test-english", english_strings), build_file("test-blank-documents", blank_documents)],
                            runOnlyForDeploymentPostprocessing=0))
 phases["App"].append(add("App:embed", "PBXCopyFilesBuildPhase", buildActionMask=2147483647, dstPath="",
                          dstSubfolderSpec=13, name="Embed Finder Extension",
@@ -87,7 +90,7 @@ config_refs = [ref(path, "text.plist.entitlements" if path.endswith(".entitlemen
                for path in ("Config/App-Info.plist", "Config/Finder-Info.plist",
                             "Config/App.entitlements", "Config/Finder.entitlements")]
 config_group = add("group:config", "PBXGroup", name="Configuration",
-                   children=config_refs + [assets, blank_documents], sourceTree="<group>")
+                   children=config_refs + [assets, blank_documents, english_strings], sourceTree="<group>")
 product_group = add("group:products", "PBXGroup", name="Products", children=list(products.values()), sourceTree="<group>")
 main_group = add("group:main", "PBXGroup", children=source_groups + [config_group, product_group], sourceTree="<group>")
 
@@ -159,7 +162,7 @@ for target in names:
 add("project", "PBXProject",
     attributes={"BuildIndependentTargetsInParallel": "YES", "LastUpgradeCheck": "1640"},
     buildConfigurationList=configs("Project", common), compatibilityVersion="Xcode 14.0",
-    developmentRegion="zh_CN", hasScannedForEncodings=0, knownRegions=["zh_CN", "en", "Base"],
+    developmentRegion="en", hasScannedForEncodings=0, knownRegions=["zh-Hans", "en", "Base"],
     mainGroup=main_group, productRefGroup=product_group, projectDirPath="", projectRoot="",
     targets=[target_ids[k] for k in ("App", "Finder", "Core", "Tests")])
 

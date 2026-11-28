@@ -1,5 +1,7 @@
 # S2 实现与验证记录
 
+[English](S2-VALIDATION.md)
+
 日期：2026 年 10 月 31 日。应用：0.2.0（build 7）。环境：macOS 15.7.5、Apple Silicon、Xcode 16.4、macOS 15.5 SDK。产品契约见 [S2 PRD 0.2](PRD-S2.zh-CN.md)，实现方案见 [S2 Tech Spec](TECH-SPEC-S2.zh-CN.md)。
 
 本轮实现两组各六种类型、每类型唯一模板、上传／替换／移除、显式保存重命名、默认程序只读查看、平铺菜单和配置迁移。路径复制扩展 S2-08 延期。S1 及之前的验收项本轮暂时忽略，历史状态不变。
