@@ -6,7 +6,9 @@
 
 用「本地文件夹」「同步目录」等描述目录类型。粘贴路径、日志或截图前，请隐去用户名、私人文件名和模板内容。建议新功能时，请描述你目前怎样完成这项工作，以及希望省去哪一步。
 
-## 在本地验证改动
+## 构建和测试
+
+### 运行核心测试
 
 共享核心在 `Sources/RightClickMoreCore/`，对应测试在 `Tests/RightClickMoreCoreTests/`。在装有 Swift 工具链的 Mac 上，从仓库根目录运行以下命令即可测试菜单配置、路径处理、文件创建和模板逻辑。此步骤无需开发者签名或安装应用。
 
@@ -16,7 +18,20 @@ swift test
 
 主应用在 `App/`，右键菜单入口在 `FinderExtension/`。涉及这两处的改动，请说明是否在 Finder 中实际操作过。可在普通本地磁盘建一个空文件夹，用它检查菜单、生成的文件和重名行为。
 
-项目的实测环境为 macOS 15.7.5、Apple Silicon 和 Xcode 16.4。仓库里的 Xcode 工程、App Group 和专项检查脚本使用维护者的开发签名配置；在自己的 Mac 上验证完整应用需要匹配自己的签名和共享容器。安装脚本会备份并替换用户应用目录中的现有副本。完整构建和本机安装步骤见 [README](README.md#构建和测试)。
+### 从源码安装
+
+本机安装面向 macOS 15.7.x，实测环境为 macOS 15.7.5、Apple Silicon 和 Xcode 16.4。工程使用维护者的开发签名和 App Group，在其他 Mac 上构建前请为主应用和 Finder 扩展配置自己的签名与共享容器。
+
+更新前先从菜单栏退出旧版。在仓库根目录运行以下命令，安装脚本会备份已有副本，将新版本安装到 `~/Applications` 并启动应用。
+
+```sh
+xcodebuild -project RightClickMore.xcodeproj -scheme RightClickMore \
+  -configuration Release -destination 'platform=macOS,arch=arm64' \
+  -derivedDataPath build/DerivedData build
+python3 scripts/install_local.py --configuration Release --launch
+```
+
+安装后按 [Finder 使用步骤](README.md#在-finder-中使用)启用扩展。
 
 ## 提交 Pull Request
 
