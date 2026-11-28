@@ -23,7 +23,7 @@
 - [S0 验证记录](S0-VALIDATION.zh-CN.md)：构建、37 项自动化测试、真实 Finder 证据及待验证项。
 - [S1 文件与菜单 Tech Spec](TECH-SPEC-S1-FILES-MENU.zh-CN.md)：S1-02 / S1-05、四页侧栏、六个开关、三种格式及定位恢复。
 - [S1 验证记录](S1-VALIDATION.zh-CN.md)：0.1.2（build 5）开发版的核心测试、构建、隔离界面验证及未完成集成验收。
-- [构建和安装](../README.md)：本机编译、启用扩展和手动更新步骤。
+- [构建和安装](../CONTRIBUTING.md#构建和测试)及 [Finder 扩展启用步骤](../README.md#在-finder-中使用)。
 - [0.1.0 版本说明](releases/0.1.0.zh-CN.md)与[DMG 安装说明](INSTALL.zh-CN.txt)：私有仓库安装包、指定图标与已知限制。
 - [0.1.1 版本说明](releases/0.1.1.zh-CN.md)：菜单栏常驻、Dock 生命周期、图标与安装/打包来源校验。
 - [0.1.2 版本说明](releases/0.1.2.zh-CN.md)：三种基础文件、即时菜单设置、侧栏界面、定位恢复与验证程序 Dock 修复。

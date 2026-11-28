@@ -37,5 +37,6 @@ For a technical requirement, ask why and record only the real need behind it. Fo
 
 - C1. 应用以维护者在 macOS 15.7.x 的普通本地目录中使用为验收范围，因为这是项目记录的实际使用环境。
 - C2. 项目代码、文档及图标（含原图和衍生尺寸）采用 MIT 许可证，版权署名为 yesn0w，因为用户希望允许商用和闭源再发布，并要求保留版权及许可声明。
+- C3. README 首页只保留功能简介、使用方法和必要链接，构建和测试步骤放在贡献指南，因为用户希望首页读起来简洁。
 
 ## Temporary
