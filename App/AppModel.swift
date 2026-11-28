@@ -28,6 +28,11 @@ enum SettingsSection: String, CaseIterable, Identifiable {
 }
 
 @MainActor final class AppModel: ObservableObject {
+    private let languageDefaults: UserDefaults
+    @Published var language: InterfaceLanguage {
+        didSet { language.save(in: languageDefaults) }
+    }
+
     @Published var permissionFeedback: String?
     @Published private(set) var configurationError: String?
     @Published private(set) var historyFeedback: String?
@@ -77,7 +82,9 @@ enum SettingsSection: String, CaseIterable, Identifiable {
     private var draining = false
     private var menuReadFailed = false
 
-    init(store suppliedStore: SharedStore? = nil) {
+    init(store suppliedStore: SharedStore? = nil, languageDefaults: UserDefaults = InterfaceLanguage.sharedDefaults) {
+        self.languageDefaults = languageDefaults
+        language = InterfaceLanguage.preference(in: languageDefaults)
         refreshTerminals()
         do {
             let store = try suppliedStore ?? SharedStore.applicationGroup()
@@ -182,18 +189,18 @@ enum SettingsSection: String, CaseIterable, Identifiable {
     }
 
     func templateStatus(_ type: CreationFileType) -> String {
-        guard let binding = menuConfiguration?.slot(for: type).binding else { return "未上传模板，将使用默认空白内容" }
-        if let problem = templateProblems[type] { return problem }
-        if templates?.hasResource(binding, type: type) != true { return "模板资源缺失，请重新上传或移除" }
-        return "已上传 · \(binding.name).\(type.fileExtension)"
+        guard let binding = menuConfiguration?.slot(for: type).binding else { return language.text("未上传模板，将使用默认空白内容") }
+        if let problem = templateProblems[type] { return language.message(problem) }
+        if templates?.hasResource(binding, type: type) != true { return language.text("模板资源缺失，请重新上传或移除") }
+        return language.format("已上传 · %@", "\(binding.name).\(type.fileExtension)")
     }
 
     func uploadTemplate(_ type: CreationFileType) {
         guard !busyTemplateTypes.contains(type), let configuration = menuConfiguration else { return }
         let panel = NSOpenPanel()
-        panel.title = "上传\(type.displayName)模板"
-        panel.message = "每种类型只保留一个模板，最多 20 MiB。上传成功会替换原模板及名称。"
-        panel.prompt = "上传模板"
+        panel.title = language.format("上传%@模板", language.text(type.displayName))
+        panel.message = language.text("每种类型只保留一个模板，最多 20 MiB。上传成功会替换原模板及名称。")
+        panel.prompt = language.text("上传模板")
         panel.allowedContentTypes = [UTType(filenameExtension: type.fileExtension) ?? .data]
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = false
@@ -243,10 +250,10 @@ enum SettingsSection: String, CaseIterable, Identifiable {
 
     private func confirmHiddenName() -> Bool {
         let alert = NSAlert()
-        alert.messageText = "使用隐藏文件名？"
-        alert.informativeText = "以点开头的文件在 Finder 中默认可能不显示。"
-        alert.addButton(withTitle: "继续")
-        alert.addButton(withTitle: "取消")
+        alert.messageText = language.text("使用隐藏文件名？")
+        alert.informativeText = language.text("以点开头的文件在 Finder 中默认可能不显示。")
+        alert.addButton(withTitle: language.text("继续"))
+        alert.addButton(withTitle: language.text("取消"))
         return alert.runModal() == .alertFirstButtonReturn
     }
 

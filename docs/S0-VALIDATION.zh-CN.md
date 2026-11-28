@@ -1,5 +1,7 @@
 # Right Click More S0 验证记录
 
+[English](S0-VALIDATION.md)
+
 记录日期：2026 年 10 月 30 日。规格版本：[S0 Tech Spec 0.2](TECH-SPEC-S0.zh-CN.md)。**结论：S0 原型已实现并安装，尚未整体验收通过。** “部分通过”表示至少还有一项该用例要求未获得证据，不可等同于通过。
 
 ## 环境与授权

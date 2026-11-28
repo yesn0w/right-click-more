@@ -1,7 +1,9 @@
 <!-- wish -->
 # AGENTS.md
 
-本项目的开源协作目标需要独立的许可证、README、贡献指南和反馈模板。以下 Rules 中关于唯一文档的约定对这些文件及已有项目文档不适用。
+[简体中文](AGENTS.zh-CN.md)
+
+The project’s open-source collaboration goals require a separate license, README, contributing guide and feedback templates. The single-document rule below exempts those files and existing project documentation.
 
 ## Rules
 
@@ -30,13 +32,23 @@ For a technical requirement, ask why and record only the real need behind it. Fo
 ## Goals
 
 - 在 Finder 的普通本地目录中从右键菜单创建空白文件、按个人模板创建文件、新建文件夹、用所选终端打开当前目录，以及复制完整路径。
+  In ordinary local Finder folders, use the context menu to create blank files, create files from personal templates, make folders, open the current directory in the chosen terminal and copy full paths.
 - 能在主应用中按习惯配置菜单、管理模板、查看最近操作和找到系统权限设置。
+  Configure the menu, manage templates, review recent activity and find system permission settings in the main app.
 - 让拿到项目的人能了解授权范围，运行核心测试，报告 Finder 使用问题，并提交代码或文档改进。
+  People receiving the project can understand its license, run core tests, report Finder problems and contribute code or documentation.
+- 能用中文或英文阅读项目文档，表达准确、自然、易读。
+  Read the project documentation in Chinese or English, with accurate, natural and readable wording.
 
 ## Constraints
 
 - C1. 应用以维护者在 macOS 15.7.x 的普通本地目录中使用为验收范围，因为这是项目记录的实际使用环境。
+  Acceptance covers ordinary local folders on the maintainer’s macOS 15.7.x Mac because that is the recorded environment.
 - C2. 项目代码、文档及图标（含原图和衍生尺寸）采用 MIT 许可证，版权署名为 yesn0w，因为用户希望允许商用和闭源再发布，并要求保留版权及许可声明。
+  The MIT license covers code, documentation and icons, including originals and derived sizes, with copyright attributed to yesn0w. The user wants to allow commercial use and closed-source redistribution with the copyright and permission notices retained.
 - C3. README 首页只保留功能简介、使用方法和必要链接，构建和测试步骤放在贡献指南，因为用户希望首页读起来简洁。
+  Keep the README to a feature overview, usage and essential links. Put build and test instructions in the contributing guide to keep the landing page concise.
+- C4. 主应用和 Finder 菜单提供简体中文和英文，默认跟随系统语言，因为用户希望可以按自己的阅读习惯选择语言。
+  The main app and Finder menu offer Simplified Chinese and English and follow the system language by default, so users can choose their preferred reading language.
 
 ## Temporary

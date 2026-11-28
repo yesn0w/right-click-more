@@ -1,5 +1,7 @@
 # S3 终端专项实现与验证记录
 
+[English](S3-TERMINALS-VALIDATION.md)
+
 ## 2026-11-17 · v0.3.0 发布回归
 
 从包含文件模板的 main 基线构建 0.3.0（build 9）。SwiftPM 与 Xcode Debug 各执行 88 项测试，零失败。S1 隔离应用检查覆盖创建文件夹、保存名称、重名处理、禁用菜单及失败恢复。S2 与 S3 使用生产 App Group 权限和隔离数据，分别验证模板流程、终端请求和文件访问错误。此次未启动外部终端；Terminal 与 iTerm2 的真实 Finder 结果见下方 11 月 14 日记录。Warp 仅完成模拟验证。

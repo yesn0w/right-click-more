@@ -1,5 +1,7 @@
 # Right Click More 总体产品需求 PRD 草案
 
+[English](PRD.md)
+
 在线版本：[总体 PRD](https://chatgpt.com/space/page_379f28d4b8ac8191bbc69683214bc392)。分阶段需求见 [PHASED-PRD.zh-CN.md](PHASED-PRD.zh-CN.md)。
 
 Right Click More 是一款仅供本人在自己的 Mac 本地安装使用的原生 Finder 右键效率工具，用于在已授权的内置本地磁盘普通目录中创建文件、复制路径、打开终端。先验证 Finder 接入、文件权限和本机安装，再完成核心自用版；模板、多终端及支持范围内的稳定性随后推进。

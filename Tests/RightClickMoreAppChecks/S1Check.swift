@@ -22,7 +22,7 @@ import RightClickMoreCore
         let store = try SharedStore(root: fixture.appendingPathComponent("queue"))
         let files = fixture.appendingPathComponent("files", isDirectory: true)
         try FileManager.default.createDirectory(at: files, withIntermediateDirectories: true)
-        let model = AppModel(store: store)
+        let model = AppModel(store: store, languageDefaults: .standard)
         let scope = try store.configuration()
         guard let grant = scope.grant else { fatalError("Startup scope missing") }
         let delegate = AppDelegate(model: model, showsInDock: false)

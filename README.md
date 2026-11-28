@@ -1,33 +1,35 @@
 # Right Click More
 
-<img src="App/Assets.xcassets/AppIcon.appiconset/icon_128x128@1x.png" width="128" height="128" alt="Right Click More 应用图标">
+[简体中文](README.zh-CN.md)
 
-在 Finder 的普通本地文件夹中，右键即可创建文件和文件夹、打开终端或复制完整路径。适用环境为 macOS 15.7.x（Apple Silicon）。
+<img src="App/Assets.xcassets/AppIcon.appiconset/icon_128x128@1x.png" width="128" height="128" alt="Right Click More app icon">
+
+Right-click in a local Finder folder to create files and folders, open a terminal or copy a full path. The project targets macOS 15.7.x on Apple Silicon.
 
 ```text
 Right Click More ▸
-├─ 创建文件 ▸
-│  ├─ 创建空白文件（组标题）
-│  ├─ 已选择的文件类型
+├─ Create File ▸
+│  ├─ Blank Files
+│  ├─ Selected file types
 │  ├──────────────────
-│  ├─ 创建模板文件（组标题）
-│  └─ 已选择的文件类型
-├─ 新建文件夹
-├─ 打开终端于新标签页
-├─ 打开终端于新窗口
-└─ 复制完整路径
+│  ├─ Files from Templates
+│  └─ Selected file types
+├─ New Folder
+├─ Open Terminal in New Tab
+├─ Open Terminal in New Window
+└─ Copy Full Path
 ```
 
-在主应用的「创建文件」页，可为空白文件和模板分别勾选 TXT、Markdown、JSON、DOCX、XLSX 和 PPTX。勾选模板格式后，菜单中才会出现「创建模板文件」分组。每种格式可上传一个模板。
+In **Create File**, choose TXT, Markdown, JSON, DOCX, XLSX or PPTX separately for each group. Select a type in **Files from Templates** to show that group in Finder. You can upload one template per type.
 
-默认终端可选 Terminal、iTerm2 或 Warp（Warp 仅做过模拟验证）。
+Select Terminal, iTerm2 or Warp as your default terminal. Warp has only been tested in simulation.
 
-## 在 Finder 中使用
+## Using the Finder menu
 
-1. 按[安装说明](docs/INSTALL.zh-CN.txt)安装并打开 Right Click More。
-2. 在「状态与授权」点击「管理 Finder 扩展…」，在系统设置中启用 Right Click More。
-3. 在本地文件夹的空白处右键，选择 **Right Click More → 创建文件 → Markdown .md**，即可在当前目录生成 Markdown 文件。
+1. Follow the [installation instructions](docs/INSTALL.txt) and open Right Click More.
+2. Under **Status & Permissions**, click **Manage Finder Extension…** and enable Right Click More in System Settings.
+3. Right-click empty space in a local folder and choose **Right Click More → Create File → Markdown .md** to create a Markdown file there.
 
-要调整菜单、管理模板或查看最近操作，点击菜单栏的鼠标图标，选择「打开主窗口」。
+Click the mouse icon in the menu bar and choose **Open Main Window** to customize the menu, manage templates or review recent activity. Under **Status & Permissions → Language**, leave **Follow System** selected or choose **English** or **简体中文**. Follow System uses the first supported language in your macOS language list and falls back to English. Reopen the Finder menu to see the change. The language picker is included in builds from this source tree. The published v0.3.0 package uses Chinese labels.
 
-[贡献指南（构建与测试）](CONTRIBUTING.md#构建和测试) · [反馈问题](https://github.com/yesn0w/right-click-more/issues) · [项目文档](docs/README.md) · [MIT 许可证](LICENSE)
+[Contributing, building and testing](CONTRIBUTING.md#building-and-testing) · [Report an issue](https://github.com/yesn0w/right-click-more/issues) · [Project documentation](docs/README.md) · [MIT license](LICENSE)

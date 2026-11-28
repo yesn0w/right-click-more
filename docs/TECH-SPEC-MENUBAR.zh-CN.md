@@ -1,5 +1,7 @@
 # Right Click More：图标与菜单栏常驻 Tech Spec
 
+[English](TECH-SPEC-MENUBAR.md)
+
 版本：0.2。日期：2026 年 10 月 31 日。基线为现有 S0 原型，开发与验收范围为 macOS 15.7.x / Apple Silicon / Xcode 16.4。0.2 增加已获用户授权的本地替换和真实应用验收。本文定义目标行为；实际证据和待验证项见 [S0 验证记录](S0-VALIDATION.zh-CN.md)。
 
 ## 1. 行为契约

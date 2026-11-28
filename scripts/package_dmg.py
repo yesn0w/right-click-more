@@ -49,6 +49,7 @@ if dmg.exists():
 with tempfile.TemporaryDirectory(prefix="rcm-dmg-") as temporary:
     stage = Path(temporary)
     subprocess.run(["ditto", str(app), str(stage / app.name)], check=True)
+    shutil.copyfile(root / "docs/INSTALL.txt", stage / "INSTALL.txt")
     shutil.copyfile(root / "docs/INSTALL.zh-CN.txt", stage / "安装说明.txt")
     subprocess.run(["hdiutil", "create", "-volname", f"Right Click More {version}",
                     "-srcfolder", str(stage), "-format", "UDZO", "-fs", "HFS+", str(dmg)], check=True)

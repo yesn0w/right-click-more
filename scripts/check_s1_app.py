@@ -28,6 +28,7 @@ if executable.exists() and subprocess.run(["pgrep", "-f", "^" + re.escape(str(ex
 executable.parent.mkdir(parents=True, exist_ok=True)
 resources = bundle / "Contents/Resources"
 resources.mkdir(exist_ok=True)
+shutil.copytree(ROOT / "Sources/RightClickMoreCore/Resources/en.lproj", resources / "en.lproj", dirs_exist_ok=True)
 source = (ROOT / "App/RightClickMoreApp.swift").read_text()
 start = source.index("@main struct RightClickMoreApp: App {")
 end = source.index("@MainActor final class AppDelegate")

@@ -101,13 +101,14 @@ final class FinderSync: FIFinderSync {
                                           allowsTerminal: allowsTerminal) else { return nil }
         let menu = NSMenu()
         menu.autoenablesItems = false
-        menu.addItem(makeItem(entry, snapshot: snapshot))
+        menu.addItem(makeItem(entry, snapshot: snapshot, language: InterfaceLanguage.preference().resolved()))
         return menu
     }
 
-    private func makeItem(_ entry: MenuEntry, snapshot: FinderContextSnapshot) -> NSMenuItem {
+    private func makeItem(_ entry: MenuEntry, snapshot: FinderContextSnapshot, language: InterfaceLanguage) -> NSMenuItem {
         if entry.role == .separator { return .separator() }
-        let item = NSMenuItem(title: entry.title, action: nil, keyEquivalent: "")
+        let title = language.menuTitle(entry)
+        let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
         item.isEnabled = entry.isEnabled && entry.role != .heading
         if let action = entry.action {
             item.target = self
@@ -119,12 +120,12 @@ final class FinderSync: FIFinderSync {
             commands[item.tag] = MenuCommand(action: action, context: snapshot, configuration: configuration, creation: entry.creation, terminal: entry.terminal)
         }
         if !entry.children.isEmpty {
-            let submenu = NSMenu(title: entry.title)
+            let submenu = NSMenu(title: title)
             submenu.autoenablesItems = false
-            for child in entry.children { submenu.addItem(makeItem(child, snapshot: snapshot)) }
+            for child in entry.children { submenu.addItem(makeItem(child, snapshot: snapshot, language: language)) }
             if entry.title == Product.name, let lastProblem {
                 submenu.addItem(.separator())
-                let note = NSMenuItem(title: lastProblem, action: nil, keyEquivalent: "")
+                let note = NSMenuItem(title: language.message(lastProblem), action: nil, keyEquivalent: "")
                 note.isEnabled = false
                 submenu.addItem(note)
             }
