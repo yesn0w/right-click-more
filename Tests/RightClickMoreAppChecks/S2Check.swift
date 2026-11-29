@@ -29,6 +29,8 @@ import RightClickMoreCore
         let files = fixture.appendingPathComponent("files", isDirectory: true)
         try FileManager.default.createDirectory(at: files, withIntermediateDirectories: true)
         let model = AppModel(store: store)
+        // C6: Verify the created item without opening its folder in Finder.
+        model.revealCreatedItem = { FileManager.default.fileExists(atPath: $0.path) }
         let scope = try store.configuration()
         guard let grant = scope.grant else { fatalError("Startup scope missing") }
         let productionOpener = model.templateViewOpener

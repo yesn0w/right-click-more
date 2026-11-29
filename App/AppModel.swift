@@ -50,6 +50,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
     @Published private(set) var templateMessage: String?
     @Published private(set) var busyTemplateTypes = Set<CreationFileType>()
     @Published private(set) var templateProblems: [CreationFileType: String] = [:]
+    var revealCreatedItem: (URL) -> Bool = FinderPresenter.select
     var templateViewOpener: (URL, @escaping (Error?) -> Void) -> Void = { url, completion in
         guard NSWorkspace.shared.urlForApplication(toOpen: url) != nil else {
             completion(AppFailure(.templateView, "未找到此格式的默认程序，请先设置默认打开程序。")); return
@@ -373,14 +374,14 @@ enum SettingsSection: String, CaseIterable, Identifiable {
                                       message: "\(selection.application.displayName) 打开请求已提交。", terminal: selection)
             case .createTXT, .createMarkdown, .createJSON:
                 result = try FileCreationWorkflow.run(incoming.action.fileType!, in: target, root: root,
-                    requestID: id, recording: shared, reveal: FinderPresenter.select)
+                    requestID: id, recording: shared, reveal: revealCreatedItem)
             case .createFolder:
                 result = try FileCreationWorkflow.createFolder(named: currentMenu.preferences.defaultFolderName,
-                    in: target, root: root, requestID: id, recording: shared, reveal: FinderPresenter.select)
+                    in: target, root: root, requestID: id, recording: shared, reveal: revealCreatedItem)
             case .createFile:
                 guard let payload = creationPayload else { throw AppFailure(.invalidRequest, "缺少创建文件参数。") }
                 result = try FileCreationWorkflow.run(payload, in: target, root: root, requestID: id,
-                    recording: shared, reveal: FinderPresenter.select)
+                    recording: shared, reveal: revealCreatedItem)
             case .copyFullPath:
                 NSPasteboard.general.clearContents()
                 guard NSPasteboard.general.setString(target.path, forType: .string) else {

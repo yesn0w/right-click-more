@@ -54,4 +54,7 @@ For a technical requirement, ask why and record only the real need behind it. Fo
 - C5. GitHub Release 的说明提供英文和中文，英文放在前面，让两种语言的读者都能找到对应版本的更新和安装说明。
   Write GitHub release notes in both English and Chinese, with English first, so readers of either language can find the changes and installation instructions for each version.
 
+- C6. 每次测试结束时，删除本轮创建的临时文件和文件夹，关闭本轮打开的窗口或标签页，以免测试结束后还要手动找出残留项。
+  After each test run, remove its temporary files and folders and close the windows or tabs it opened, so there are no test leftovers to track down later.
+
 ## Temporary

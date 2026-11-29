@@ -6,7 +6,8 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
-import uuid
+
+from check_fixture import check_fixture
 
 ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
@@ -50,13 +51,12 @@ command += [str(delegate), str(ROOT / "Tests/RightClickMoreAppChecks/S1Check.swi
 with (output / "build.log").open("w") as log:
     subprocess.run(command, stdout=log, stderr=subprocess.STDOUT, check=True)
 subprocess.run(["codesign", "--force", "--sign", "Apple Development: 东旭 张 (XDHFKZ3NWR)", str(bundle)], check=True)
-fixture = output / ("fixtures-" + uuid.uuid4().hex)
-fixture.mkdir()
-print(f"Isolated check data: {fixture}", flush=True)
-if args.interactive:
-    print("Control file accepts: light, dark, minimum, normal, keyboard, reopen, quit", flush=True)
-with (fixture / "app.log").open("w") as log:
-    subprocess.run([str(executable), str(fixture)] + (["--interactive"] if args.interactive else []),
-                   stdout=log, stderr=subprocess.STDOUT, check=True)
-print((fixture / "model-checks.json").read_text())
-print((fixture / "core-baseline.json").read_text())
+evidence_names = ("app.log", "model-checks.json", "core-baseline.json", "keyboard-check.txt", "reopen-check.txt")
+with check_fixture(output, evidence_names) as fixture:
+    if args.interactive:
+        print("Control file accepts: light, dark, minimum, normal, keyboard, reopen, quit", flush=True)
+    with (fixture / "app.log").open("w") as log:
+        subprocess.run([str(executable), str(fixture)] + (["--interactive"] if args.interactive else []),
+                       stdout=log, stderr=subprocess.STDOUT, check=True)
+    print((fixture / "model-checks.json").read_text())
+    print((fixture / "core-baseline.json").read_text())
