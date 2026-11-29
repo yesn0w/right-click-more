@@ -51,4 +51,7 @@ For a technical requirement, ask why and record only the real need behind it. Fo
 - C4. 主应用和 Finder 菜单提供简体中文和英文，默认跟随系统语言，因为用户希望可以按自己的阅读习惯选择语言。
   The main app and Finder menu offer Simplified Chinese and English and follow the system language by default, so users can choose their preferred reading language.
 
+- C5. GitHub Release 的说明提供英文和中文，英文放在前面，让两种语言的读者都能找到对应版本的更新和安装说明。
+  Write GitHub release notes in both English and Chinese, with English first, so readers of either language can find the changes and installation instructions for each version.
+
 ## Temporary

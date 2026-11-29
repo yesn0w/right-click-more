@@ -350,6 +350,12 @@ private struct StatusPage: View {
 
     var body: some View {
         pageHeader(language.text("状态与授权"), description: language.text("管理 Finder 扩展与目录访问，查看最近的操作结果。"))
+        if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String,
+           let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String {
+            Text(language.format("版本 %@（构建号 %@）", version, build))
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        }
         Picker(language.text("语言"), selection: $model.language) {
             Text(language.text("跟随系统")).tag(InterfaceLanguage.system)
             Text(verbatim: "简体中文").tag(InterfaceLanguage.simplifiedChinese)

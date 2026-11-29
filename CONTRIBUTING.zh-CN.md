@@ -42,3 +42,9 @@ python3 scripts/install_local.py --configuration Release --launch
 工程结构由 `scripts/generate_project.py` 生成。若改动影响生成结果，请在根目录运行 `python3 scripts/generate_project.py`，一并提交生成器和对应工程变更。构建产物、个人签名材料和本机测试数据留在本地。
 
 提交贡献前，请确认你有权按本项目的 [MIT 许可证](LICENSE)（[中文译文](LICENSE.zh-CN)） 提供改动。如包含第三方代码或素材，请在 PR 中说明来源、附上适用许可，并保留原有署名。
+
+## 发布新版本
+
+在 `Config/App-Info.plist` 和 `Config/Finder-Info.plist` 中同步更新版本号和构建号，更新 `Sources/RightClickMoreCore/Models.swift` 里的 `Product.version` 及中英文安装说明。按上文命令构建签名的 Release 版本后，运行 `python3 scripts/package_dmg.py --derived-data-path build/DerivedData` 生成安装包。
+
+给实际构建的提交打上对应的版本标签（例如 `v0.4.0`），在该版本的 GitHub Release 中上传 DMG 和配套的 `.sha256` 文件。发布说明先写完整英文，再写完整简体中文。发布后，从页面下载两个附件并校验安装包。
