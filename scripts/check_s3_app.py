@@ -6,7 +6,8 @@ from pathlib import Path
 import plistlib
 import shutil
 import subprocess
-import uuid
+
+from check_fixture import check_fixture
 
 ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
@@ -49,23 +50,25 @@ sign = ['codesign', '--force', '--sign', 'Apple Development: 东旭 张 (XDHFKZ3
 if args.signed_group:
     sign += ['--entitlements', str(ROOT / 'Config/App.entitlements')]
 subprocess.run(sign + [str(bundle)], check=True)
-fixture = output / ('fixtures-' + uuid.uuid4().hex)
-fixture.mkdir()
-command = [str(executable), str(fixture)]
-if args.signed_group:
-    command += ['--signed-group']
-if args.interactive:
-    command += ['--interactive']
-if args.open_terminal:
-    command += ['--open-terminal', args.open_terminal, '--mode', args.mode]
-if args.directory:
-    command += ['--directory', args.directory]
-print('Running ' + str(bundle), flush=True)
-with (fixture / 'app.log').open('w') as log:
-    subprocess.run(command, stdout=log, stderr=subprocess.STDOUT, check=True)
-log_text = (fixture / 'app.log').read_text()
-for line in log_text.splitlines():
-    if line.startswith('{'):
-        result = json.loads(line)
-        print(json.dumps(result, ensure_ascii=False, indent=2))
-        (output / ('latest-group.json' if args.signed_group else 'latest.json')).write_text(json.dumps(result, indent=2))
+evidence_names = ("app.log", "terminal-settings.png")
+with check_fixture(output, evidence_names) as fixture:
+    command = [str(executable), str(fixture)]
+    if args.signed_group:
+        command += ['--signed-group']
+    if args.interactive or (args.open_terminal and not args.directory):
+        command += ['--interactive']
+        print("Close any external test documents or terminal tabs/windows, then quit the check app "
+              "from its menu bar item to remove the temporary data.", flush=True)
+    if args.open_terminal:
+        command += ['--open-terminal', args.open_terminal, '--mode', args.mode]
+    if args.directory:
+        command += ['--directory', args.directory]
+    print('Running ' + str(bundle), flush=True)
+    with (fixture / 'app.log').open('w') as log:
+        subprocess.run(command, stdout=log, stderr=subprocess.STDOUT, check=True)
+    log_text = (fixture / 'app.log').read_text()
+    for line in log_text.splitlines():
+        if line.startswith('{'):
+            result = json.loads(line)
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            (output / ('latest-group.json' if args.signed_group else 'latest.json')).write_text(json.dumps(result, indent=2))

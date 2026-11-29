@@ -20,6 +20,14 @@ swift test
 
 The main app lives in `App/` and the Finder menu entry point in `FinderExtension/`. For changes to either, mention which behaviors you checked in Finder. An empty folder on the internal disk works well for checking menus, generated files and name collisions.
 
+### Clean up after testing
+
+The core tests and the S1, S2 and S3 app check scripts remove their temporary folders. The app checks save logs, reports and screenshots under the corresponding `build/evidence/s*-app-check/` directory. S1 and S2 check that the item was created. Use the actual context menu to verify that Finder selects it.
+
+For a manual check, start with a new empty folder on the local disk. Whether the check passes, fails or stops early, close the Finder windows, Office documents and terminal tabs or windows opened for that run, then delete the dedicated folder and its test files. If the test added a tab to an existing terminal window, close just that tab.
+
+With `--interactive`, quit the verifier from its own menu bar item to let the script clean up. For S1 you can also write `quit` to the `control` file in the printed folder. S2 with `--open-office` and S3 with `--open-terminal` targeting a temporary folder keep the verifier running so you can inspect and close the test documents or terminal first. A directory passed to S3 with `--directory` remains yours to manage.
+
 ### Install from source
 
 Local installation targets macOS 15.7.x. The recorded environment is macOS 15.7.5 on Apple Silicon with Xcode 16.4. The project uses the maintainer’s development signing identity and App Group. On another Mac, configure signing and a shared container for both the app and the Finder extension.
