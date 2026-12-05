@@ -44,7 +44,7 @@ if icon.is_file():
     info["CFBundleIconFile"] = "AppIcon"
 (bundle / "Contents/Info.plist").write_bytes(plistlib.dumps(info))
 app_sources = ["AppModel", "PermissionCoordinator", "TerminalAdapter", "FinderPresenter", "SettingsView", "MenuBarMouseImage"]
-command = ["xcrun", "swiftc", "-target", "arm64-apple-macos15.5", "-parse-as-library", "-I", str(products),
+command = ["xcrun", "swiftc", "-target", "arm64-apple-macos15.0", "-parse-as-library", "-I", str(products),
            "-L", str(products), "-lRightClickMoreCore"]
 command += [str(ROOT / f"App/{name}.swift") for name in app_sources]
 command += [str(delegate), str(ROOT / "Tests/RightClickMoreAppChecks/S1Check.swift"), "-o", str(executable)]

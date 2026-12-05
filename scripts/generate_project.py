@@ -96,7 +96,7 @@ main_group = add("group:main", "PBXGroup", children=source_groups + [config_grou
 
 common = {
     "SDKROOT": "macosx",
-    "MACOSX_DEPLOYMENT_TARGET": "15.5",
+    "MACOSX_DEPLOYMENT_TARGET": "15.0",
     "SWIFT_VERSION": "5.0",
     "CLANG_ENABLE_MODULES": "YES",
     "SWIFT_INCLUDE_PATHS": ["$(inherited)", "$(BUILT_PRODUCTS_DIR)"],

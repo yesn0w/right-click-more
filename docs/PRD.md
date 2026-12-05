@@ -10,7 +10,7 @@ S0 acceptance remains incomplete. The maintainer allowed S2 planning, developmen
 
 The original discussion specified a Mac app inspired by Easy New File, with file creation, terminal and path actions in Finder’s context menu. Its suggested technologies require verification. Easy New File also describes templates. The maintainer will judge setup, predictable paths, recovery and speed in daily use. [Original discussion](https://chatgpt.com/share/6ae35da0-1a98-83ea-b04a-fe7d5d0eeaf7) · [Easy New File](https://apps.apple.com/us/app/easy-new-file/id1162194131?mt=12)
 
-S0–S4 target local builds, installation and manual updates on the maintainer’s macOS 15.7.x Mac. Record the patch level, chip, memory and Xcode version. The original delivery plan prioritized Simplified Chinese. Verify local signing, extension enablement and permissions in S0. The plan assumes neither a paid developer account nor a distribution certificate.
+S0–S4 target local builds, installation and manual updates on the maintainer’s Mac with Apple silicon. Record the patch level, chip, memory and Xcode version. The original delivery plan prioritized Simplified Chinese. Verify local signing, extension enablement and permissions in S0. The plan assumes neither a paid developer account nor a distribution certificate.
 
 ## Everyday tasks
 
@@ -177,7 +177,7 @@ The proposed source tree contains `App/`, `FinderExtension/`, `Sources/RightClic
 
 ## Quality and acceptance targets
 
-Use the maintainer’s actual macOS 15.7.x Mac and record patch, chip, RAM, internal filesystem and app version. Enable all twelve creation actions and upload six templates for menu timing. Measure cold launches separately. Targets apply to supported locations only.
+Use the maintainer’s Mac with Apple silicon and record patch, chip, RAM, internal filesystem and app version. Enable all twelve creation actions and upload six templates for menu timing. Measure cold launches separately. Targets apply to supported locations only.
 
 | Metric | Target |
 |---|---|

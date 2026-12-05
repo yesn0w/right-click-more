@@ -10,7 +10,7 @@ The maintainer allowed S2 to proceed independently of earlier acceptance items. 
 
 I want to create a blank document or a copy of my own template directly from Finder and choose the types shown in each group. Without a template, including after removal, I can still create the default document. I can save a new template name or cancel to keep the original. I can inspect a protected copy in my default app. Updates retain my preferences, templates and directory grant.
 
-Target ordinary, authorized folders on the internal disk of the maintainer’s macOS 15.7.x Mac. Record the actual patch level. Exclude cloud and synced folders, external disks, SMB, Recents, search results, Trash and protected system folders.
+Target ordinary, authorized folders on the internal disk of the maintainer’s Mac with Apple silicon. Record the actual patch level. Exclude cloud and synced folders, external disks, SMB, Recents, search results, Trash and protected system folders.
 
 The fixed six types yield at most twelve actions. This stage excludes custom types, multiple templates per type, duplication, a document editor, drag ordering, an eight-item cap, other terminals and editors, scripts, macros, a marketplace, cloud sync, variables, date substitutions, project scaffolding and Pages, Numbers or Keynote packages. Additional path formats are optional.
 

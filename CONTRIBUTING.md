@@ -30,7 +30,7 @@ With `--interactive`, quit the verifier from its own menu bar item to let the sc
 
 ### Install from source
 
-Local installation targets macOS 15.7.x. The recorded environment is macOS 15.7.5 on Apple Silicon with Xcode 16.4. The project uses the maintainer’s development signing identity and App Group. On another Mac, configure signing and a shared container for both the app and the Finder extension.
+See the [installation instructions](docs/INSTALL.txt) for system requirements and tested macOS versions. The project uses the maintainer’s development signing identity and App Group. On another Mac, configure signing and a shared container for both the app and the Finder extension.
 
 Quit the previous version from the menu bar before updating. Run these commands from the repository root. The installer backs up the existing copy, installs the new version under `~/Applications` and opens it.
 

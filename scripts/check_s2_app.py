@@ -38,7 +38,7 @@ info = {'CFBundleIdentifier': 'com.yesn0w.rightclickmore.s2-' + ('group-check' i
         'CFBundleName': 'Right Click More S2 Check', 'CFBundleExecutable': 'S2Check', 'CFBundlePackageType': 'APPL',
         'LSUIElement': True, 'NSHighResolutionCapable': True}
 (bundle / 'Contents/Info.plist').write_bytes(plistlib.dumps(info))
-command = ['xcrun', 'swiftc', '-target', 'arm64-apple-macos15.5', '-parse-as-library', '-I', str(products),
+command = ['xcrun', 'swiftc', '-target', 'arm64-apple-macos15.0', '-parse-as-library', '-I', str(products),
            '-L', str(products), '-lRightClickMoreCore']
 command += [str(path) for path in sorted((ROOT / 'App').glob('*.swift')) if path.name != 'RightClickMoreApp.swift']
 command += [str(delegate), str(ROOT / 'Tests/RightClickMoreAppChecks/S2Check.swift'), '-o', str(executable)]

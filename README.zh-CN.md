@@ -4,7 +4,7 @@
 
 <img src="App/Assets.xcassets/AppIcon.appiconset/icon_128x128@1x.png" width="128" height="128" alt="Right Click More 应用图标">
 
-在 Finder 的普通本地文件夹中，右键即可创建文件和文件夹、打开终端或复制完整路径。适用环境为 macOS 15.7.x（Apple Silicon）。
+在 Finder 的普通本地文件夹中，右键即可创建文件和文件夹、打开终端或复制完整路径。本项目面向搭载 Apple 芯片的 Mac。
 
 ```text
 Right Click More ▸

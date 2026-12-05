@@ -27,8 +27,13 @@ source = derived_data.resolve() / "Build/Products" / args.configuration / "Right
 target = Path.home() / "Applications/Right Click More.app"
 expected_id = "com.yesn0w.rightclickmore"
 
-if platform.mac_ver()[0].split(".")[:2] != ["15", "7"]:
-    raise SystemExit("This local S0 installer is only validated for macOS 15.7.x.")
+platform_requirement = "Local installation requires a Mac with Apple silicon running macOS 15.0 or later."
+macos_major = platform.mac_ver()[0].partition(".")[0]
+if platform.system() != "Darwin" or not macos_major.isdecimal() or int(macos_major) < 15:
+    raise SystemExit(platform_requirement)
+arm64 = subprocess.run(["/usr/sbin/sysctl", "-in", "hw.optional.arm64"], capture_output=True, text=True)
+if arm64.returncode != 0 or arm64.stdout.strip() != "1":
+    raise SystemExit(platform_requirement)
 
 def bundle_info(app):
     with (app / "Contents/Info.plist").open("rb") as stream:

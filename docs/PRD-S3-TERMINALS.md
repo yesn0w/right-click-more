@@ -8,7 +8,7 @@ During implementation the maintainer requested two direct second-level actions i
 
 ## 1. Goals and scope
 
-Open a new tab or window in the default terminal at the folder captured in Finder. Preserve existing sessions’ directories, input and running jobs. Target authorized ordinary local folders on the maintainer’s internal disk and actual macOS 15.7.x Mac.
+Open a new tab or window in the default terminal at the folder captured in Finder. Preserve existing sessions’ directories, input and running jobs. Target authorized ordinary local folders on the internal disk of the maintainer’s Mac with Apple silicon.
 
 Use the current folder for empty space, a selected folder itself, or the parent of a file or package. Hide terminal actions for multiple items, symlinks and aliases. Exclude cloud folders, external disks, SMB, Recents, search results, Trash and protected system folders.
 
