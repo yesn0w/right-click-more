@@ -4,7 +4,7 @@
 
 <img src="App/Assets.xcassets/AppIcon.appiconset/icon_128x128@1x.png" width="128" height="128" alt="Right Click More app icon">
 
-Right-click in a local Finder folder to create files and folders, open a terminal or copy a full path. The project targets macOS 15.7.x on Apple Silicon.
+Right-click in a local Finder folder to create files and folders, open a terminal or copy a full path. Right Click More targets Macs with Apple silicon.
 
 ```text
 Right Click More ▸

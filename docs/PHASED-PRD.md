@@ -4,7 +4,7 @@
 
 Draft 0.4, October 31, 2026. Five stages describe entry criteria, user stories, scope, evidence, deliverables and release decisions for personal local installation. Shared targeting, naming and permission rules are in the overall plan. [Editable phased draft](https://chatgpt.com/space/page_ac4e375723d081918c121975b1405f57) · [Overall requirements](PRD.md) · [Editable overall draft](https://chatgpt.com/space/page_379f28d4b8ac8191bbc69683214bc392)
 
-The original sequence was S0 through S4. The maintainer later allowed S2 to proceed independently of remaining S0/S1 acceptance. Historical statuses stand. Local use can start after S1. Record results on the maintainer’s macOS 15.7.x Mac with its exact patch number. All metrics are targets until measured. The original grant covers the startup disk root (`/`), with actions restricted to ordinary local folders. Cloud and sync folders, external disks, SMB, Recents, search results, Trash and protected system folders are excluded throughout, with no compatibility work or alternative entry points. App Store release, public distribution, notarization, billing, recruiting testers and commercial validation are outside the plan.
+The original sequence was S0 through S4. The maintainer later allowed S2 to proceed independently of remaining S0/S1 acceptance. Historical statuses stand. Local use can start after S1. Record results on the maintainer’s Mac with Apple silicon and include the exact macOS version. All metrics are targets until measured. The original grant covers the startup disk root (`/`), with actions restricted to ordinary local folders. Cloud and sync folders, external disks, SMB, Recents, search results, Trash and protected system folders are excluded throughout, with no compatibility work or alternative entry points. App Store release, public distribution, notarization, billing, recruiting testers and commercial validation are outside the plan.
 
 ## Schedule and responsibilities
 
@@ -20,7 +20,7 @@ For one full-time developer familiar with native macOS, allow six to seven net w
 
 ## S0 feasibility
 
-Prepare macOS 15.7.x, a compatible Xcode and a nonsynced ordinary test folder on the internal disk. Verify local signing, extension loading and shared configuration without assuming a paid account or distribution certificate. If a capability is unavailable, record the blocker and revise the approach. My Markdown file should appear in the authorized folder I clicked and my terminal should start there even with the settings window closed.
+Prepare a Mac with Apple silicon, a compatible version of Xcode and a nonsynced ordinary test folder on the internal disk. Verify local signing, extension loading and shared configuration without assuming a paid account or distribution certificate. If a capability is unavailable, record the blocker and revise the approach. My Markdown file should appear in the authorized folder I clicked and my terminal should start there even with the settings window closed.
 
 | ID | Required work and evidence |
 |---|---|
@@ -51,7 +51,7 @@ Deliver prototype, A1–A9 records, directory/OS matrix, permission and IPC deci
 
 ## S1 personal core
 
-Ship v0.1 using S0’s verified access and IPC. Freeze target rules and installation workflow on macOS 15.7.x. I should complete my first TXT, Markdown, JSON, path or Terminal operation without understanding the sandbox. If it fails, show how to recover.
+Ship v0.1 using S0’s verified access and IPC. Freeze target rules and installation workflow on the maintainer’s Mac. I should complete my first TXT, Markdown, JSON, path or Terminal operation without understanding the sandbox. If it fails, show how to recover.
 
 | ID | Requirement |
 |---|---|
@@ -125,7 +125,7 @@ The full v0.3 plan assumes v0.2 file and permission problems have been resolved.
 | S3-01 | Detect iTerm2 and Warp independently and handle opening and errors. |
 | S3-02 | Choose a default and originally list installed supported apps in a third-level menu. Explain an invalid selection without silent substitution. |
 | S3-03 | Optional VS Code and Cursor opening the selected file or folder. |
-| S3-05 | Test extension overlap, Finder views, grant recovery and enablement after a 15.7.x patch update. |
+| S3-05 | Test extension overlap, Finder views, grant recovery and enablement after a macOS patch update. |
 | S3-06 | Local, redacted, exportable troubleshooting summary and unsupported-context guidance. No telemetry. |
 | S3-07 | Usable Chinese copy, keyboard interaction, VoiceOver labels and light/dark appearance. |
 

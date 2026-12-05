@@ -2,7 +2,7 @@
 
 [简体中文](README.zh-CN.md)
 
-[Version 0.4.0](releases/0.4.0.md) covers the bilingual release, installation and how to check the installed version.
+[Version 0.4.1](releases/0.4.1.md) lists the system requirements and installation steps for Macs with Apple silicon.
 
 For installation and current menu labels, see the [user guide](../README.md#using-the-finder-menu). The specifications and test records below describe individual releases. A requirement or a test plan records what was intended. The validation record for that build shows what was actually checked.
 
@@ -28,7 +28,7 @@ The overall and phased requirements are draft 0.4, updated October 31, 2026. The
 - [Build and install](../CONTRIBUTING.md#building-and-testing) · [Enable the Finder extension](../README.md#using-the-finder-menu)
 - [0.1.0](releases/0.1.0.md) and the [DMG instructions](INSTALL.txt) cover the private installation package, icon and limitations. [0.1.1](releases/0.1.1.md) covers the menu bar, Dock, icon and build-source checks. [0.1.2](releases/0.1.2.md) covers three file formats, live settings, sidebar navigation, reveal recovery and the verifier’s Dock fix.
 
-The plans target personal installation and manual updates on the maintainer’s Mac. The recorded environment was macOS 15.7.5 on Apple Silicon, Xcode 16.4 and the macOS 15.5 SDK. The project tests on macOS 15.7.x. The plans exclude App Store release, public distribution, notarization, a download site, billing, an update service and external user tests. They retain local signing, permissions, extension enablement, configuration backup and removal. S3 covers personal daily use and S4 covers stable local installation.
+The plans target personal installation and manual updates on the maintainer’s Mac with Apple silicon. The recorded environment was macOS 15.7.5 on Apple Silicon, Xcode 16.4 and the macOS 15.5 SDK. The plans exclude App Store release, public distribution, notarization, a download site, billing, an update service and external user tests. They retain local signing, permissions, extension enablement, configuration backup and removal. S3 covers personal daily use and S4 covers stable local installation.
 
 The original scope used a user-authorized startup disk root (`/`). Actions support ordinary folders on that disk. Cloud and third-party sync folders (including downloaded files and synced Desktop or Documents), external disks, SMB volumes, Recents, search results, Trash and protected system folders are excluded throughout S0–S4. No compatibility work, acceptance tests or alternative entry points were planned for them.
 

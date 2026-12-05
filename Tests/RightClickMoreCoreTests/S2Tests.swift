@@ -13,7 +13,7 @@ final class S2Tests: XCTestCase {
             .deletingLastPathComponent().appendingPathComponent(".build/TestFixtures/S2-\(UUID().uuidString)")
         store = try SharedStore(root: root.appendingPathComponent("queue"))
         templates = try TemplateStore(shared: store)
-        views = try TemplateViewStore(root: root.appendingPathComponent("views"))
+        views = try TemplateViewStore(root: root.appendingPathComponent("views", isDirectory: true))
     }
     override func tearDownWithError() throws {
         try views.prune(now: Date().addingTimeInterval(8 * 86_400))

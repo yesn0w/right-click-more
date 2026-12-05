@@ -30,7 +30,7 @@ swift test
 
 ### 从源码安装
 
-本机安装面向 macOS 15.7.x，实测环境为 macOS 15.7.5、Apple Silicon 和 Xcode 16.4。工程使用维护者的开发签名和 App Group，在其他 Mac 上构建前请为主应用和 Finder 扩展配置自己的签名与共享容器。
+系统要求和实测的 macOS 版本见[安装说明](docs/INSTALL.zh-CN.txt)。工程使用维护者的开发签名和 App Group，在其他 Mac 上构建前请为主应用和 Finder 扩展配置自己的签名与共享容器。
 
 更新前先从菜单栏退出旧版。在仓库根目录运行以下命令，安装脚本会备份已有副本，将新版本安装到 `~/Applications` 并启动应用。
 

@@ -42,8 +42,8 @@ For a technical requirement, ask why and record only the real need behind it. Fo
 
 ## Constraints
 
-- C1. 应用以维护者在 macOS 15.7.x 的普通本地目录中使用为验收范围，因为这是项目记录的实际使用环境。
-  Acceptance covers ordinary local folders on the maintainer’s macOS 15.7.x Mac because that is the recorded environment.
+- C1. 应用面向搭载 Apple 芯片、运行 macOS 15.0 或更高版本的 Mac。验收范围为 Finder 的普通本地目录，维护者已在 macOS 15.7.x 和 27.2.x 上实测成功。
+  The app targets Macs with Apple silicon running macOS 15.0 or later. Acceptance covers ordinary local folders in Finder, where the maintainer has tested the app successfully on macOS 15.7.x and 27.2.x.
 - C2. 项目代码、文档及图标（含原图和衍生尺寸）采用 MIT 许可证，版权署名为 yesn0w，因为用户希望允许商用和闭源再发布，并要求保留版权及许可声明。
   The MIT license covers code, documentation and icons, including originals and derived sizes, with copyright attributed to yesn0w. The user wants to allow commercial use and closed-source redistribution with the copyright and permission notices retained.
 - C3. README 首页只保留功能简介、使用方法和必要链接，构建和测试步骤放在贡献指南，因为用户希望首页读起来简洁。

@@ -1,4 +1,4 @@
-Right Click More 0.4.0 (build 10) — Local installation
+Right Click More 0.4.1 (build 11) — Local installation
 Simplified Chinese: INSTALL.zh-CN.txt in the repository, or 安装说明.txt on the disk image.
 
 Under Status & Permissions, you can check the installed version and choose Follow System, English or 简体中文. Reopen the Finder menu to see a language change.
@@ -9,4 +9,4 @@ Under Status & Permissions, you can check the installed version and choose Follo
 4. Turn on Right Click More. If it is missing, click Show App in Finder and use the + button in System Settings to add the installed app. Quit and reopen if macOS prompts you to. System Settings shows the current permission.
 5. Reopen the Finder menu after updating. The existing shared container retains menu settings, templates, activity records and the receipts used to recognize duplicate requests.
 
-The local build targets macOS 15.7.x on Apple Silicon and uses the maintainer’s Apple Development signing identity. Cloud and third-party sync folders, external disks, SMB volumes, Recents, search results, Trash and protected system folders are outside the supported scope.
+Right Click More requires a Mac with Apple silicon running macOS 15.0 or later. The maintainer has tested the app successfully on macOS 15.7.x and 27.2.x. The local build uses the maintainer’s Apple Development signing identity. Cloud and third-party sync folders, external disks, SMB volumes, Recents, search results, Trash and protected system folders are outside the supported scope.

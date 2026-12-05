@@ -632,7 +632,7 @@
 			"name" = "Debug";
 			"buildSettings" = {
 				"SDKROOT" = "macosx";
-				"MACOSX_DEPLOYMENT_TARGET" = "15.5";
+				"MACOSX_DEPLOYMENT_TARGET" = "15.0";
 				"SWIFT_VERSION" = "5.0";
 				"CLANG_ENABLE_MODULES" = "YES";
 				"SWIFT_INCLUDE_PATHS" = (
@@ -662,7 +662,7 @@
 			"name" = "Release";
 			"buildSettings" = {
 				"SDKROOT" = "macosx";
-				"MACOSX_DEPLOYMENT_TARGET" = "15.5";
+				"MACOSX_DEPLOYMENT_TARGET" = "15.0";
 				"SWIFT_VERSION" = "5.0";
 				"CLANG_ENABLE_MODULES" = "YES";
 				"SWIFT_INCLUDE_PATHS" = (
@@ -727,7 +727,7 @@
 			"name" = "Debug";
 			"buildSettings" = {
 				"SDKROOT" = "macosx";
-				"MACOSX_DEPLOYMENT_TARGET" = "15.5";
+				"MACOSX_DEPLOYMENT_TARGET" = "15.0";
 				"SWIFT_VERSION" = "5.0";
 				"CLANG_ENABLE_MODULES" = "YES";
 				"SWIFT_INCLUDE_PATHS" = (
@@ -766,7 +766,7 @@
 			"name" = "Release";
 			"buildSettings" = {
 				"SDKROOT" = "macosx";
-				"MACOSX_DEPLOYMENT_TARGET" = "15.5";
+				"MACOSX_DEPLOYMENT_TARGET" = "15.0";
 				"SWIFT_VERSION" = "5.0";
 				"CLANG_ENABLE_MODULES" = "YES";
 				"SWIFT_INCLUDE_PATHS" = (
@@ -854,7 +854,7 @@
 			"name" = "Debug";
 			"buildSettings" = {
 				"SDKROOT" = "macosx";
-				"MACOSX_DEPLOYMENT_TARGET" = "15.5";
+				"MACOSX_DEPLOYMENT_TARGET" = "15.0";
 				"SWIFT_VERSION" = "5.0";
 				"CLANG_ENABLE_MODULES" = "YES";
 				"SWIFT_INCLUDE_PATHS" = (
@@ -893,7 +893,7 @@
 			"name" = "Release";
 			"buildSettings" = {
 				"SDKROOT" = "macosx";
-				"MACOSX_DEPLOYMENT_TARGET" = "15.5";
+				"MACOSX_DEPLOYMENT_TARGET" = "15.0";
 				"SWIFT_VERSION" = "5.0";
 				"CLANG_ENABLE_MODULES" = "YES";
 				"SWIFT_INCLUDE_PATHS" = (
@@ -971,7 +971,7 @@
 			"name" = "Debug";
 			"buildSettings" = {
 				"SDKROOT" = "macosx";
-				"MACOSX_DEPLOYMENT_TARGET" = "15.5";
+				"MACOSX_DEPLOYMENT_TARGET" = "15.0";
 				"SWIFT_VERSION" = "5.0";
 				"CLANG_ENABLE_MODULES" = "YES";
 				"SWIFT_INCLUDE_PATHS" = (
@@ -1008,7 +1008,7 @@
 			"name" = "Release";
 			"buildSettings" = {
 				"SDKROOT" = "macosx";
-				"MACOSX_DEPLOYMENT_TARGET" = "15.5";
+				"MACOSX_DEPLOYMENT_TARGET" = "15.0";
 				"SWIFT_VERSION" = "5.0";
 				"CLANG_ENABLE_MODULES" = "YES";
 				"SWIFT_INCLUDE_PATHS" = (
@@ -1070,7 +1070,7 @@
 			"name" = "Debug";
 			"buildSettings" = {
 				"SDKROOT" = "macosx";
-				"MACOSX_DEPLOYMENT_TARGET" = "15.5";
+				"MACOSX_DEPLOYMENT_TARGET" = "15.0";
 				"SWIFT_VERSION" = "5.0";
 				"CLANG_ENABLE_MODULES" = "YES";
 				"SWIFT_INCLUDE_PATHS" = (
@@ -1093,7 +1093,7 @@
 			"name" = "Release";
 			"buildSettings" = {
 				"SDKROOT" = "macosx";
-				"MACOSX_DEPLOYMENT_TARGET" = "15.5";
+				"MACOSX_DEPLOYMENT_TARGET" = "15.0";
 				"SWIFT_VERSION" = "5.0";
 				"CLANG_ENABLE_MODULES" = "YES";
 				"SWIFT_INCLUDE_PATHS" = (
