@@ -62,4 +62,7 @@ For a technical requirement, ask why and record only the real need behind it. Fo
 - C7. 安装包窗口只展示应用、Mac 通用的「应用程序」文件夹以及带中英双语拖入提示的箭头，安装包和仓库中都不保留独立的详细安装说明文件，项目主页直接写明打开安装包并将应用拖入「应用程序」文件夹即可，因为用户希望直接拖拽完成安装、去掉复杂的安装说明并同时照顾中英文读者。
   The installer disk image window shows only the app, the Mac Applications folder and an arrow with a bilingual Chinese-and-English drag prompt. Neither the disk image nor the repository keeps standalone detailed installation instruction files, and the README states directly to open the disk image and drag the app into Applications, so readers of both languages can install by dragging without complex instructions.
 
+- C8. 提交 Pull Request 时，如果软件或安装包有改动，需同步更新版本号并将新构建的安装包及校验文件一并上传到对应的 GitHub Release，以免发布页漏掉新版软件包。
+  When submitting a pull request that changes the app or its installer package, bump the version and upload the newly built disk image and checksum to the matching GitHub Release alongside the PR, so the Releases page never misses a new build.
+
 ## Temporary

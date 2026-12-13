@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-[0.4.1 版本说明](releases/0.4.1.zh-CN.md)列出了搭载 Apple 芯片的 Mac 所需的系统版本和安装步骤。
+[0.4.2 版本说明](releases/0.4.2.zh-CN.md)介绍了直接拖拽安装的新版磁盘映像；[0.4.1 版本说明](releases/0.4.1.zh-CN.md)列出了搭载 Apple 芯片的 Mac 所需的 macOS 15.0 系统要求。
 
 安装和日常使用请看[使用说明](../README.zh-CN.md#在-finder-中使用)。以下规格和验收记录按版本归档。
 

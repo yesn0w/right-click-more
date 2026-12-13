@@ -2,7 +2,7 @@
 
 [简体中文](README.zh-CN.md)
 
-[Version 0.4.1](releases/0.4.1.md) lists the system requirements and installation steps for Macs with Apple silicon.
+[Version 0.4.2](releases/0.4.2.md) introduces the drag-to-install disk image; [Version 0.4.1](releases/0.4.1.md) lists the macOS 15.0 requirement for Macs with Apple silicon.
 
 For installation and current menu labels, see the [user guide](../README.md#using-the-finder-menu). The specifications and test records below describe individual releases. A requirement or a test plan records what was intended. The validation record for that build shows what was actually checked.
 

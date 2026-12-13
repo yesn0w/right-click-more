@@ -53,6 +53,8 @@ Confirm that you can contribute your changes under the [MIT license](LICENSE). I
 
 ## Publishing a version
 
+Whenever a PR changes the app or its installer package, update the version and publish the new DMG and `.sha256` file to the matching GitHub Release alongside the PR.
+
 Set the release version and build number in both `Config/App-Info.plist` and `Config/Finder-Info.plist`, and use the same release version for `Product.version` in `Sources/RightClickMoreCore/Models.swift`. Build the signed Release configuration, then run `python3 scripts/package_dmg.py --derived-data-path build/DerivedData` if you used the build command above.
 
-Tag the commit you built with its version (for example, `v0.4.0`). Publish the DMG and its matching `.sha256` file on that version’s GitHub Release. Put the complete English notes first, followed by the complete Simplified Chinese notes. Download the assets from the published page and verify the checksum.
+Tag the commit you built with its version (for example, `v0.4.2`). Publish the DMG and its matching `.sha256` file on that version’s GitHub Release. Put the complete English notes first, followed by the complete Simplified Chinese notes. Download the assets from the published page and verify the checksum.
