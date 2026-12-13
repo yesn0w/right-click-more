@@ -4,7 +4,7 @@
 
 <img src="App/Assets.xcassets/AppIcon.appiconset/icon_128x128@1x.png" width="128" height="128" alt="Right Click More app icon">
 
-Right-click in a local Finder folder to create files and folders, open a terminal or copy a full path. Right Click More targets Macs with Apple silicon.
+Right-click in a local Finder folder to create files and folders, open a terminal or copy a full path. Right Click More runs on Macs with Apple silicon and macOS 15.0 or later.
 
 ```text
 Right Click More ▸
@@ -26,7 +26,7 @@ Select Terminal, iTerm2 or Warp as your default terminal. Warp has only been tes
 
 ## Using the Finder menu
 
-1. Follow the [installation instructions](docs/INSTALL.txt) and open Right Click More.
+1. Open the disk image, drag **Right Click More** into **Applications** and open it.
 2. Under **Status & Permissions**, click **Manage Finder Extension…** and enable Right Click More in System Settings.
 3. Right-click empty space in a local folder and choose **Right Click More → Create File → Markdown .md** to create a Markdown file there.
 

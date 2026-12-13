@@ -30,7 +30,7 @@ With `--interactive`, quit the verifier from its own menu bar item to let the sc
 
 ### Install from source
 
-See the [installation instructions](docs/INSTALL.txt) for system requirements and tested macOS versions. The project uses the maintainer’s development signing identity and App Group. On another Mac, configure signing and a shared container for both the app and the Finder extension.
+Right Click More requires a Mac with Apple silicon running macOS 15.0 or later, and has been tested on macOS 15.7.x and 27.2.x. The project uses the maintainer’s development signing identity and App Group. On another Mac, configure signing and a shared container for both the app and the Finder extension.
 
 Quit the previous version from the menu bar before updating. Run these commands from the repository root. The installer backs up the existing copy, installs the new version under `~/Applications` and opens it.
 
@@ -53,6 +53,6 @@ Confirm that you can contribute your changes under the [MIT license](LICENSE). I
 
 ## Publishing a version
 
-Set the release version and build number in both `Config/App-Info.plist` and `Config/Finder-Info.plist`. Use the same release version for `Product.version` in `Sources/RightClickMoreCore/Models.swift` and update the installation instructions. Build the signed Release configuration, then run `python3 scripts/package_dmg.py --derived-data-path build/DerivedData` if you used the build command above.
+Set the release version and build number in both `Config/App-Info.plist` and `Config/Finder-Info.plist`, and use the same release version for `Product.version` in `Sources/RightClickMoreCore/Models.swift`. Build the signed Release configuration, then run `python3 scripts/package_dmg.py --derived-data-path build/DerivedData` if you used the build command above.
 
 Tag the commit you built with its version (for example, `v0.4.0`). Publish the DMG and its matching `.sha256` file on that version’s GitHub Release. Put the complete English notes first, followed by the complete Simplified Chinese notes. Download the assets from the published page and verify the checksum.
