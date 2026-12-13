@@ -53,6 +53,8 @@ python3 scripts/install_local.py --configuration Release --launch
 
 ## 发布新版本
 
+每当 PR 改动了软件或安装包时，请同步更新版本号，并在提交 PR 时一并将新生成的 DMG 和 `.sha256` 文件发布到对应的 GitHub Release。
+
 在 `Config/App-Info.plist` 和 `Config/Finder-Info.plist` 中同步更新版本号和构建号，并更新 `Sources/RightClickMoreCore/Models.swift` 里的 `Product.version`。按上文命令构建签名的 Release 版本后，运行 `python3 scripts/package_dmg.py --derived-data-path build/DerivedData` 生成安装包。
 
-给实际构建的提交打上对应的版本标签（例如 `v0.4.0`），在该版本的 GitHub Release 中上传 DMG 和配套的 `.sha256` 文件。发布说明先写完整英文，再写完整简体中文。发布后，从页面下载两个附件并校验安装包。
+给实际构建的提交打上对应的版本标签（例如 `v0.4.2`），在该版本的 GitHub Release 中上传 DMG 和配套的 `.sha256` 文件。发布说明先写完整英文，再写完整简体中文。发布后，从页面下载两个附件并校验安装包。
