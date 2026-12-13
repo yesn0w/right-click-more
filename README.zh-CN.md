@@ -4,7 +4,7 @@
 
 <img src="App/Assets.xcassets/AppIcon.appiconset/icon_128x128@1x.png" width="128" height="128" alt="Right Click More 应用图标">
 
-在 Finder 的普通本地文件夹中，右键即可创建文件和文件夹、打开终端或复制完整路径。本项目面向搭载 Apple 芯片的 Mac。
+在 Finder 的普通本地文件夹中，右键即可创建文件和文件夹、打开终端或复制完整路径。本项目面向搭载 Apple 芯片、运行 macOS 15.0 及更高版本的 Mac。
 
 ```text
 Right Click More ▸
@@ -26,7 +26,7 @@ Right Click More ▸
 
 ## 在 Finder 中使用
 
-1. 按[安装说明](docs/INSTALL.zh-CN.txt)安装并打开 Right Click More。
+1. 打开安装包，将 **Right Click More** 拖进「应用程序」文件夹，再从「应用程序」中打开它。
 2. 在「状态与授权」点击「管理 Finder 扩展…」，在系统设置中启用 Right Click More。
 3. 在本地文件夹的空白处右键，选择 **Right Click More → 创建文件 → Markdown .md**，即可在当前目录生成 Markdown 文件。
 

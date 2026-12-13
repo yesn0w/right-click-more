@@ -30,7 +30,7 @@ swift test
 
 ### 从源码安装
 
-系统要求和实测的 macOS 版本见[安装说明](docs/INSTALL.zh-CN.txt)。工程使用维护者的开发签名和 App Group，在其他 Mac 上构建前请为主应用和 Finder 扩展配置自己的签名与共享容器。
+应用面向搭载 Apple 芯片、运行 macOS 15.0 及更高版本的 Mac，已在 macOS 15.7.x 和 27.2.x 上实测。工程使用维护者的开发签名和 App Group，在其他 Mac 上构建前请为主应用和 Finder 扩展配置自己的签名与共享容器。
 
 更新前先从菜单栏退出旧版。在仓库根目录运行以下命令，安装脚本会备份已有副本，将新版本安装到 `~/Applications` 并启动应用。
 
@@ -53,6 +53,6 @@ python3 scripts/install_local.py --configuration Release --launch
 
 ## 发布新版本
 
-在 `Config/App-Info.plist` 和 `Config/Finder-Info.plist` 中同步更新版本号和构建号，更新 `Sources/RightClickMoreCore/Models.swift` 里的 `Product.version` 及中英文安装说明。按上文命令构建签名的 Release 版本后，运行 `python3 scripts/package_dmg.py --derived-data-path build/DerivedData` 生成安装包。
+在 `Config/App-Info.plist` 和 `Config/Finder-Info.plist` 中同步更新版本号和构建号，并更新 `Sources/RightClickMoreCore/Models.swift` 里的 `Product.version`。按上文命令构建签名的 Release 版本后，运行 `python3 scripts/package_dmg.py --derived-data-path build/DerivedData` 生成安装包。
 
 给实际构建的提交打上对应的版本标签（例如 `v0.4.0`），在该版本的 GitHub Release 中上传 DMG 和配套的 `.sha256` 文件。发布说明先写完整英文，再写完整简体中文。发布后，从页面下载两个附件并校验安装包。

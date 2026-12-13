@@ -31,6 +31,8 @@ For a technical requirement, ask why and record only the real need behind it. Fo
 
 ## Goals
 
+- 打开安装包即可直接把应用拖入 Mac 的「应用程序」文件夹完成安装。
+  Open the installer disk image and drag the app directly into the Mac Applications folder to install it.
 - 在 Finder 的普通本地目录中从右键菜单创建空白文件、按个人模板创建文件、新建文件夹、用所选终端打开当前目录，以及复制完整路径。
   In ordinary local Finder folders, use the context menu to create blank files, create files from personal templates, make folders, open the current directory in the chosen terminal and copy full paths.
 - 能在主应用中按习惯配置菜单、管理模板、查看最近操作和找到系统权限设置。
@@ -56,5 +58,8 @@ For a technical requirement, ask why and record only the real need behind it. Fo
 
 - C6. 每次测试结束时，删除本轮创建的临时文件和文件夹，关闭本轮打开的窗口或标签页，以免测试结束后还要手动找出残留项。
   After each test run, remove its temporary files and folders and close the windows or tabs it opened, so there are no test leftovers to track down later.
+
+- C7. 安装包窗口只展示应用、Mac 通用的「应用程序」文件夹以及带中英双语拖入提示的箭头，安装包和仓库中都不保留独立的详细安装说明文件，项目主页直接写明打开安装包并将应用拖入「应用程序」文件夹即可，因为用户希望直接拖拽完成安装、去掉复杂的安装说明并同时照顾中英文读者。
+  The installer disk image window shows only the app, the Mac Applications folder and an arrow with a bilingual Chinese-and-English drag prompt. Neither the disk image nor the repository keeps standalone detailed installation instruction files, and the README states directly to open the disk image and drag the app into Applications, so readers of both languages can install by dragging without complex instructions.
 
 ## Temporary
